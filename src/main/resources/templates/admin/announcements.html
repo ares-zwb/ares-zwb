@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::content})}">
+<head><meta charset="UTF-8"/><title>公告管理 - 高校教材交易平台</title></head>
+<body>
+<div th:fragment="content">
+    <h4>系统公告发布 - 内容管理</h4>
+    <p><a href="/admin/announcements/new" class="btn btn-primary">发布公告</a></p>
+    <table class="table">
+        <thead><tr><th>ID</th><th>标题</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead>
+        <tbody>
+        <tr th:each="a : ${announcements.content}">
+            <td th:text="${a.id}">-</td>
+            <td th:text="${a.title}">-</td>
+            <td><span th:if="${a.status.name() == 'DRAFT'}" class="badge bg-secondary">草稿</span><span th:if="${a.status.name() == 'PUBLISHED'}" class="badge bg-success">已发布</span></td>
+            <td th:text="${#temporals.format(a.createTime, 'yyyy-MM-dd HH:mm')}">-</td>
+            <td>
+                <a th:if="${a.status.name() == 'DRAFT'}" th:href="@{/admin/announcements/{id}/edit(id=${a.id})}" class="btn btn-sm btn-outline-primary">编辑</a>
+                <form th:if="${a.status.name() == 'DRAFT'}" th:action="@{/admin/announcements/{id}/publish(id=${a.id})}" method="post" class="d-inline">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <button type="submit" class="btn btn-sm btn-success">发布</button>
+                </form>
+                <a th:if="${a.status.name() == 'PUBLISHED'}" th:href="@{/admin/announcements/{id}/edit(id=${a.id})}" class="btn btn-sm btn-outline-primary">编辑</a>
+                <form th:action="@{/admin/announcements/{id}/delete(id=${a.id})}" method="post" class="d-inline" onsubmit="return confirm('确定删除？');">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <button type="submit" class="btn btn-sm btn-outline-danger">删除</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <nav th:if="${announcements.totalPages > 1}">
+        <ul class="pagination">
+            <li class="page-item" th:classappend="${!announcements.first} ? '' : 'disabled'"><a class="page-link" th:href="@{/admin/announcements(page=${announcements.number - 1})}">上一页</a></li>
+            <li class="page-item" th:classappend="${!announcements.last} ? '' : 'disabled'"><a class="page-link" th:href="@{/admin/announcements(page=${announcements.number + 1})}">下一页</a></li>
+        </ul>
+    </nav>
+</div>
+</body>
+</html>

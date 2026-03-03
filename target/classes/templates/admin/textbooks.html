@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::content})}">
+<head><meta charset="UTF-8"/><title>教材审核 - 高校教材交易平台</title></head>
+<body>
+<div th:fragment="content">
+    <h4>教材信息监管 - 教材审核</h4>
+    <p>
+        <a th:href="@{/admin/textbooks}" class="btn btn-sm" th:classappend="${statusFilter == null} ? 'btn-primary' : 'btn-outline-secondary'">全部</a>
+        <a th:href="@{/admin/textbooks(status='PENDING')}" class="btn btn-sm" th:classappend="${statusFilter == 'PENDING'} ? 'btn-primary' : 'btn-outline-secondary'">待审核</a>
+        <a th:href="@{/admin/textbooks(status='APPROVED')}" class="btn btn-sm" th:classappend="${statusFilter == 'APPROVED'} ? 'btn-primary' : 'btn-outline-secondary'">已上架</a>
+        <a th:href="@{/admin/textbooks(status='REJECTED')}" class="btn btn-sm" th:classappend="${statusFilter == 'REJECTED'} ? 'btn-primary' : 'btn-outline-secondary'">已拒绝</a>
+    </p>
+    <table class="table">
+        <thead><tr><th>ID</th><th>教材名</th><th>作者</th><th>价格</th><th>发布者</th><th>状态</th><th>发布时间</th><th>操作</th></tr></thead>
+        <tbody>
+        <tr th:each="t : ${textbooks.content}">
+            <td th:text="${t.id}">-</td>
+            <td th:text="${t.name}">-</td>
+            <td th:text="${t.author}">-</td>
+            <td th:text="${t.price}">-</td>
+            <td th:text="${t.seller.username}">-</td>
+            <td>
+                <span th:if="${t.status.name() == 'PENDING'}" class="badge bg-warning">待审核</span>
+                <span th:if="${t.status.name() == 'APPROVED'}" class="badge bg-success">已上架</span>
+                <span th:if="${t.status.name() == 'REJECTED'}" class="badge bg-danger">已拒绝</span>
+                <span th:if="${t.status.name() == 'SOLD_OUT'}" class="badge bg-secondary">已售罄</span>
+            </td>
+            <td th:text="${#temporals.format(t.createTime, 'yyyy-MM-dd HH:mm')}">-</td>
+            <td th:if="${t.status.name() == 'PENDING'}">
+                <form th:action="@{/admin/textbooks/{id}/audit(id=${t.id})}" method="post" class="d-inline">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <input type="hidden" name="status" value="APPROVED"/>
+                    <input type="text" name="remark" class="form-control form-control-sm d-inline-block" style="width:80px" placeholder="备注"/>
+                    <button type="submit" class="btn btn-sm btn-success">通过</button>
+                </form>
+                <form th:action="@{/admin/textbooks/{id}/audit(id=${t.id})}" method="post" class="d-inline">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <input type="hidden" name="status" value="REJECTED"/>
+                    <input type="text" name="remark" class="form-control form-control-sm d-inline-block" style="width:80px" placeholder="原因"/>
+                    <button type="submit" class="btn btn-sm btn-danger">拒绝</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <nav th:if="${textbooks.totalPages > 1}">
+        <ul class="pagination">
+            <li class="page-item" th:classappend="${!textbooks.first} ? '' : 'disabled'"><a class="page-link" th:href="@{/admin/textbooks(status=${statusFilter}, page=${textbooks.number - 1})}">上一页</a></li>
+            <li class="page-item" th:classappend="${!textbooks.last} ? '' : 'disabled'"><a class="page-link" th:href="@{/admin/textbooks(status=${statusFilter}, page=${textbooks.number + 1})}">下一页</a></li>
+        </ul>
+    </nav>
+</div>
+</body>
+</html>

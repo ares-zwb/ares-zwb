@@ -1,0 +1,49 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>高校教材交易平台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet"/>
+</head>
+<body class="d-flex flex-column min-vh-100">
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/"><i class="bi bi-book-half me-2"></i>高校教材交易平台</a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link text-white" href="/textbook/list">教材搜寻</a>
+            <a class="nav-link text-white" href="/login">登录</a>
+            <a class="nav-link text-white" href="/register/student">学生注册</a>
+            <a class="nav-link text-white" href="/register/merchant">商家注册</a>
+        </div>
+    </div>
+</nav>
+
+<div class="flex-grow-1 d-flex align-items-center">
+    <div class="container text-center py-5">
+        <h1 class="display-4 mb-4">校园教材线上高效流通</h1>
+        <p class="lead text-muted mb-4">学生闲置教材发布 · 教材精准搜索匹配 · 在线沟通 · 交易订单管理</p>
+
+        <form class="row g-2 justify-content-center mb-4" method="get" action="/textbook/list">
+            <div class="col-12 col-md-6 col-lg-5">
+                <input type="text" name="keyword" class="form-control form-control-lg" placeholder="输入书名 / 作者 / ISBN"/>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary btn-lg px-4">
+                    <i class="bi bi-search me-2"></i>搜索教材
+                </button>
+            </div>
+        </form>
+
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+            <a href="/textbook/list" class="btn btn-outline-primary btn-lg px-4">浏览全部教材</a>
+            <a href="/register/student" class="btn btn-outline-primary btn-lg px-4"><i class="bi bi-person-plus me-2"></i>学生注册</a>
+            <a href="/register/merchant" class="btn btn-outline-secondary btn-lg px-4"><i class="bi bi-shop me-2"></i>商家入驻</a>
+        </div>
+    </div>
+</div>
+
+<footer class="bg-light py-3 text-center text-muted small">高校教材交易平台 © 2025 毕业设计</footer>
+</body>
+</html>

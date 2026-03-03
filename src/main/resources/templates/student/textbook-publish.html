@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::content})}">
+<head>
+    <meta charset="UTF-8"/>
+    <title>发布教材 - 高校教材交易平台</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <h4>发布闲置教材</h4>
+        <form th:action="@{/student/textbook/publish}" method="post" class="mt-4" style="max-width:500px">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <div class="mb-3"><label class="form-label">教材名称 *</label><input type="text" name="name" class="form-control" required/></div>
+            <div class="mb-3"><label class="form-label">作者</label><input type="text" name="author" class="form-control"/></div>
+            <div class="mb-3"><label class="form-label">出版社</label><input type="text" name="publisher" class="form-control"/></div>
+            <div class="mb-3"><label class="form-label">ISBN</label><input type="text" name="isbn" class="form-control"/></div>
+            <div class="mb-3"><label class="form-label">分类</label><input type="text" name="category" class="form-control" placeholder="专业课/公共课/考研等"/></div>
+            <div class="mb-3"><label class="form-label">成色</label><input type="text" name="condition" class="form-control" placeholder="全新/九五新/九成新等"/></div>
+            <div class="mb-3"><label class="form-label">价格 *</label><input type="number" name="price" step="0.01" class="form-control" required/></div>
+            <div class="mb-3"><label class="form-label">数量</label><input type="number" name="quantity" value="1" min="1" class="form-control"/></div>
+            <div class="mb-3"><label class="form-label">描述</label><textarea name="description" class="form-control" rows="3"></textarea></div>
+            <button type="submit" class="btn btn-primary">提交发布</button>
+            <a href="/student/textbook/my" class="btn btn-secondary">返回</a>
+        </form>
+    </div>
+</body>
+</html>

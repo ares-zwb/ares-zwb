@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <title>教材搜寻 - 高校教材交易平台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet"/>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand" href="/">高校教材交易平台</a>
+        <div class="d-flex">
+            <a class="nav-link text-white" href="/login" sec:authorize="!isAuthenticated()">登录</a>
+            <a class="nav-link text-white" href="/student/dashboard" sec:authorize="hasRole('STUDENT')">个人中心</a>
+            <a class="nav-link text-white" href="/merchant/dashboard" sec:authorize="hasRole('MERCHANT')">商家中心</a>
+            <a class="nav-link text-white" href="/admin/dashboard" sec:authorize="hasRole('ADMIN')">管理后台</a>
+        </div>
+    </div>
+</nav>
+<div class="container py-4">
+    <h4 class="mb-4">教材搜寻</h4>
+    <form class="row g-2 mb-4" method="get" th:action="@{/textbook/list}">
+        <div class="col-auto"><input type="text" name="keyword" class="form-control" placeholder="书名/作者/ISBN/分类" th:value="${keyword}"/></div>
+        <div class="col-auto"><input type="text" name="category" class="form-control" placeholder="分类" th:value="${category}"/></div>
+        <div class="col-auto"><button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> 搜索</button></div>
+    </form>
+    <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+        <div class="col" th:each="t : ${textbooks.content}">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h6 class="card-title text-truncate" th:text="${t.name}">教材名</h6>
+                    <p class="card-text small text-muted" th:text="${t.author}">作者</p>
+                    <p class="text-primary fw-bold" th:text="'¥' + ${t.price}">价格</p>
+                    <a th:href="@{/textbook/detail/{id}(id=${t.id})}" class="btn btn-sm btn-outline-primary">查看详情</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div th:if="${#lists.isEmpty(textbooks.content)}" class="text-center text-muted py-5">暂无教材</div>
+    <nav th:if="${textbooks.totalPages > 1}" class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${!textbooks.first} ? '' : 'disabled'">
+                <a class="page-link" th:href="@{/textbook/list(keyword=${keyword}, category=${category}, page=${textbooks.number - 1})}">上一页</a>
+            </li>
+            <li class="page-item" th:classappend="${!textbooks.last} ? '' : 'disabled'">
+                <a class="page-link" th:href="@{/textbook/list(keyword=${keyword}, category=${category}, page=${textbooks.number + 1})}">下一页</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::content})}">
+<head><meta charset="UTF-8"/><title>教材管理 - 高校教材交易平台</title></head>
+<body>
+<div th:fragment="content">
+    <h4>教材管理</h4>
+    <p><a href="/merchant/textbook/batch" class="btn btn-primary">批量发布</a></p>
+    <p>
+        <a th:href="@{/merchant/textbook/list}" class="btn btn-sm" th:classappend="${statusFilter == null} ? 'btn-primary' : 'btn-outline-secondary'">全部</a>
+        <a th:href="@{/merchant/textbook/list(status='PENDING')}" class="btn btn-sm" th:classappend="${statusFilter == 'PENDING'} ? 'btn-primary' : 'btn-outline-secondary'">待审核</a>
+        <a th:href="@{/merchant/textbook/list(status='APPROVED')}" class="btn btn-sm" th:classappend="${statusFilter == 'APPROVED'} ? 'btn-primary' : 'btn-outline-secondary'">已上架</a>
+        <a th:href="@{/merchant/textbook/list(status='SOLD_OUT')}" class="btn btn-sm" th:classappend="${statusFilter == 'SOLD_OUT'} ? 'btn-primary' : 'btn-outline-secondary'">已售罄</a>
+    </p>
+    <table class="table">
+        <thead><tr><th>教材名</th><th>作者</th><th>价格</th><th>库存</th><th>状态</th><th>发布时间</th></tr></thead>
+        <tbody>
+        <tr th:each="t : ${textbooks.content}">
+            <td th:text="${t.name}">-</td>
+            <td th:text="${t.author}">-</td>
+            <td th:text="${t.price}">-</td>
+            <td th:text="${t.quantity}">-</td>
+            <td>
+                <span th:if="${t.status.name() == 'PENDING'}" class="badge bg-warning">待审核</span>
+                <span th:if="${t.status.name() == 'APPROVED'}" class="badge bg-success">已上架</span>
+                <span th:if="${t.status.name() == 'REJECTED'}" class="badge bg-danger">已拒绝</span>
+                <span th:if="${t.status.name() == 'SOLD_OUT'}" class="badge bg-secondary">已售罄</span>
+            </td>
+            <td th:text="${#temporals.format(t.createTime, 'yyyy-MM-dd HH:mm')}">-</td>
+        </tr>
+        </tbody>
+    </table>
+    <nav th:if="${textbooks.totalPages > 1}">
+        <ul class="pagination">
+            <li class="page-item" th:classappend="${!textbooks.first} ? '' : 'disabled'"><a class="page-link" th:href="@{/merchant/textbook/list(status=${statusFilter}, page=${textbooks.number - 1})}">上一页</a></li>
+            <li class="page-item" th:classappend="${!textbooks.last} ? '' : 'disabled'"><a class="page-link" th:href="@{/merchant/textbook/list(status=${statusFilter}, page=${textbooks.number + 1})}">下一页</a></li>
+        </ul>
+    </nav>
+</div>
+</body>
+</html>

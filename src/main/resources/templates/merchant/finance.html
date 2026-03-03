@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::content})}">
+<head><meta charset="UTF-8"/><title>财务中心 - 高校教材交易平台</title></head>
+<body>
+<div th:fragment="content">
+    <h4>财务中心 - 库存与收入统计</h4>
+    <p class="mb-2">
+        <a th:href="@{/merchant/finance(days=7)}" class="btn btn-sm" th:classappend="${dayRange == 7} ? 'btn-primary' : 'btn-outline-secondary'">近7天</a>
+        <a th:href="@{/merchant/finance(days=30)}" class="btn btn-sm" th:classappend="${dayRange == 30} ? 'btn-primary' : 'btn-outline-secondary'">近30天</a>
+        <a th:href="@{/merchant/finance(days=90)}" class="btn btn-sm" th:classappend="${dayRange == 90} ? 'btn-primary' : 'btn-outline-secondary'">近90天</a>
+    </p>
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h6>累计收入（全部）</h6>
+                    <p class="display-6 text-success" th:text="'¥' + ${revenue}">0</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h6 th:text="'近' + ${dayRange} + '天收入'">近30天收入</h6>
+                    <p class="display-6 text-primary" th:text="'¥' + ${periodRevenue}">0</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <h5 class="mt-4" th:text="'近' + ${dayRange} + '天已完成订单明细'">已完成订单明细</h5>
+    <table class="table table-sm">
+        <thead><tr><th>订单号</th><th>买家</th><th>金额</th><th>完成时间</th></tr></thead>
+        <tbody>
+        <tr th:each="o : ${completedOrders}">
+            <td th:text="${o.orderNo}">-</td>
+            <td th:text="${o.buyer.realName} ?: ${o.buyer.username}">-</td>
+            <td th:text="'¥' + ${o.totalAmount}">-</td>
+            <td th:text="${o.completeTime != null ? #temporals.format(o.completeTime, 'yyyy-MM-dd HH:mm') : '-'}">-</td>
+        </tr>
+        </tbody>
+    </table>
+    <p th:if="${#lists.isEmpty(completedOrders)}" class="text-muted">暂无已完成订单</p>
+</div>
+</body>
+</html>

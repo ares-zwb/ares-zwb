@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::content})}">
+<head><meta charset="UTF-8"/><title>商家中心 - 高校教材交易平台</title></head>
+<body>
+<div th:fragment="content">
+    <h4>商家工作台</h4>
+    <div class="row mt-4">
+        <div class="col-md-3"><div class="card"><div class="card-body"><h6>在售教材</h6><p class="mb-0" th:text="${onSaleCount}">0</p></div></div></div>
+        <div class="col-md-3"><div class="card"><div class="card-body"><h6>订单数量</h6><p class="mb-0" th:text="${orderCount}">0</p></div></div></div>
+        <div class="col-md-3"><div class="card"><div class="card-body"><h6>累计收入</h6><p class="mb-0 text-success" th:text="'¥' + ${revenue}">0</p></div></div></div>
+    </div>
+    <div class="mt-4">
+        <a href="/merchant/store" class="btn btn-outline-primary">店铺管理</a>
+        <a href="/merchant/textbook/list" class="btn btn-outline-primary">教材管理</a>
+        <a href="/merchant/textbook/batch" class="btn btn-primary">批量发布教材</a>
+        <a href="/merchant/orders" class="btn btn-outline-primary">订单处理</a>
+        <a href="/merchant/finance" class="btn btn-outline-primary">财务中心</a>
+    </div>
+</div>
+</body>
+</html>

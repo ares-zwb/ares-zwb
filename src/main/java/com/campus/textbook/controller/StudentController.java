@@ -1,0 +1,225 @@
+package com.campus.textbook.controller;
+
+import com.campus.textbook.entity.*;
+import com.campus.textbook.repository.UserRepository;
+import com.campus.textbook.service.*;
+import com.campus.textbook.util.SecurityUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+@Controller
+@RequestMapping("/student")
+public class StudentController {
+
+    private final UserRepository userRepository;
+    private final UserService userService;
+    private final TextbookService textbookService;
+    private final OrderService orderService;
+    private final MessageService messageService;
+    private final AnnouncementService announcementService;
+
+    public StudentController(UserRepository userRepository, UserService userService,
+                             TextbookService textbookService, OrderService orderService,
+                             MessageService messageService, AnnouncementService announcementService) {
+        this.userRepository = userRepository;
+        this.userService = userService;
+        this.textbookService = textbookService;
+        this.orderService = orderService;
+        this.messageService = messageService;
+        this.announcementService = announcementService;
+    }
+
+    private User getCurrentUser() {
+        User u = SecurityUtils.getCurrentUser(userRepository);
+        if (u == null) throw new RuntimeException("请先登录");
+        if (u.getRole() != User.UserRole.STUDENT) throw new RuntimeException("无权限");
+        return u;
+    }
+
+    @GetMapping("/dashboard")
+    public String dashboard(Model model) {
+        User user = getCurrentUser();
+        model.addAttribute("user", user);
+        model.addAttribute("announcements", announcementService.listRecentPublished(5));
+        model.addAttribute("unreadCount", messageService.countUnread(user));
+        return "student/dashboard";
+    }
+
+    @GetMapping("/profile")
+    public String profile(Model model) {
+        model.addAttribute("user", getCurrentUser());
+        return "student/profile";
+    }
+
+    @PostMapping("/profile")
+    public String updateProfile(@RequestParam(required = false) String realName,
+                                @RequestParam(required = false) String phone,
+                                @RequestParam(required = false) String email,
+                                RedirectAttributes ra) {
+        User user = getCurrentUser();
+        userService.updateProfile(user.getId(), realName, phone, email, null);
+        ra.addFlashAttribute("success", "个人信息已更新");
+        return "redirect:/student/profile";
+    }
+
+    @GetMapping("/textbook/my")
+    public String myTextbooks(@RequestParam(defaultValue = "0") int page, Model model) {
+        User user = getCurrentUser();
+        Page<Textbook> list = textbookService.findBySeller(user, null, PageRequest.of(page, 10));
+        model.addAttribute("textbooks", list);
+        return "student/my-textbooks";
+    }
+
+    @GetMapping("/textbook/publish")
+    public String publishForm(Model model) {
+        model.addAttribute("user", getCurrentUser());
+        return "student/textbook-publish";
+    }
+
+    @PostMapping("/textbook/publish")
+    public String publish(@RequestParam String name, @RequestParam(required = false) String author,
+                          @RequestParam(required = false) String publisher, @RequestParam(required = false) String isbn,
+                          @RequestParam(required = false) String category, @RequestParam(required = false) String condition,
+                          @RequestParam java.math.BigDecimal price, @RequestParam(defaultValue = "1") Integer quantity,
+                          @RequestParam(required = false) String description, RedirectAttributes ra) {
+        User user = getCurrentUser();
+        textbookService.publish(user, name, author, publisher, isbn, category, condition, price, quantity, description, null, null);
+        ra.addFlashAttribute("success", "教材已提交，等待审核");
+        return "redirect:/student/textbook/my";
+    }
+
+    @GetMapping("/orders")
+    public String orders(@RequestParam(required = false) String status, @RequestParam(defaultValue = "buy") String type,
+                         @RequestParam(defaultValue = "0") int page, Model model) {
+        User user = getCurrentUser();
+        Order.OrderStatus st = null;
+        try {
+            if (status != null && !status.isEmpty()) st = Order.OrderStatus.valueOf(status);
+        } catch (IllegalArgumentException ignored) {}
+        Page<Order> list = "sell".equals(type)
+                ? orderService.findBySeller(user, st, PageRequest.of(page, 10))
+                : orderService.findByBuyer(user, st, PageRequest.of(page, 10));
+        model.addAttribute("orders", list);
+        model.addAttribute("statusFilter", status);
+        model.addAttribute("orderType", type);
+        return "student/orders";
+    }
+
+    @PostMapping("/order/create")
+    public String createOrder(@RequestParam Long textbookId, @RequestParam Integer quantity,
+                              @RequestParam String address, @RequestParam String contactPhone,
+                              @RequestParam(required = false) String remark, RedirectAttributes ra) {
+        User buyer = getCurrentUser();
+        Textbook t = textbookService.getById(textbookId);
+        if (t == null) {
+            ra.addFlashAttribute("error", "教材不存在");
+            return "redirect:/textbook/list";
+        }
+        User seller = t.getSeller();
+        if (buyer.getId().equals(seller.getId())) {
+            ra.addFlashAttribute("error", "不能购买自己发布的教材");
+            return "redirect:/textbook/detail/" + textbookId;
+        }
+        List<OrderService.OrderItemDto> items = List.of(new OrderService.OrderItemDto(textbookId, quantity));
+        try {
+            orderService.create(buyer, seller, items, address, contactPhone, remark);
+            ra.addFlashAttribute("success", "订单创建成功，请尽快付款");
+        } catch (Exception e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/student/orders";
+    }
+
+    @PostMapping("/order/{id}/pay")
+    public String payOrder(@PathVariable Long id, @RequestParam(required = false) String type, @RequestParam(required = false) String status, RedirectAttributes ra) {
+        User user = getCurrentUser();
+        Order order = orderService.getById(id);
+        if (order == null || !order.getBuyer().getId().equals(user.getId())) {
+            ra.addFlashAttribute("error", "无权限操作该订单");
+            return "redirect:/student/orders";
+        }
+        try {
+            orderService.pay(id);
+            ra.addFlashAttribute("success", "付款成功");
+        } catch (Exception e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/student/orders" + buildOrderQuery(type, status);
+    }
+
+    @PostMapping("/order/{id}/cancel")
+    public String cancelOrder(@PathVariable Long id, @RequestParam(required = false) String type, @RequestParam(required = false) String status, RedirectAttributes ra) {
+        User user = getCurrentUser();
+        Order order = orderService.getById(id);
+        if (order == null || !order.getBuyer().getId().equals(user.getId())) {
+            ra.addFlashAttribute("error", "无权限操作该订单");
+            return "redirect:/student/orders";
+        }
+        try {
+            orderService.cancel(id);
+            ra.addFlashAttribute("success", "订单已取消");
+        } catch (Exception e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/student/orders" + buildOrderQuery(type, status);
+    }
+
+    private String buildOrderQuery(String type, String status) {
+        StringBuilder sb = new StringBuilder();
+        if (type != null && !type.isEmpty()) sb.append("type=").append(type);
+        if (status != null && !status.isEmpty()) {
+            if (sb.length() > 0) sb.append("&");
+            sb.append("status=").append(status);
+        }
+        return sb.length() > 0 ? "?" + sb : "";
+    }
+
+    @GetMapping("/messages")
+    public String messages(@RequestParam(required = false) Long withUser, @RequestParam(defaultValue = "0") int page, Model model) {
+        User user = getCurrentUser();
+        if (withUser != null) {
+            User other = userService.getById(withUser);
+            if (other != null && !other.getId().equals(user.getId())) {
+                model.addAttribute("conversation", messageService.getConversationList(user, other));
+                model.addAttribute("otherUser", other);
+            }
+        }
+        Page<Message> list = messageService.getMyMessages(user, PageRequest.of(page, 20));
+        model.addAttribute("messages", list);
+        model.addAttribute("unreadCount", messageService.countUnread(user));
+        model.addAttribute("user", user);
+        return "student/messages";
+    }
+
+    @PostMapping("/message/send")
+    public String sendMessage(@RequestParam Long receiverId, @RequestParam String content,
+                              @RequestParam(required = false) Long textbookId, RedirectAttributes ra) {
+        User sender = getCurrentUser();
+        User receiver = userService.getById(receiverId);
+        if (receiver == null) {
+            ra.addFlashAttribute("error", "接收者不存在");
+            return "redirect:/student/messages";
+        }
+        if (receiver.getId().equals(sender.getId())) {
+            ra.addFlashAttribute("error", "不能给自己发消息");
+            return "redirect:/student/messages";
+        }
+        Textbook textbook = textbookId != null ? textbookService.getById(textbookId) : null;
+        messageService.send(sender, receiver, content, textbook);
+        ra.addFlashAttribute("success", "消息已发送");
+        return "redirect:/student/messages?withUser=" + receiverId;
+    }
+
+    @GetMapping("/announcements")
+    public String announcements(@RequestParam(defaultValue = "0") int page, Model model) {
+        model.addAttribute("announcements", announcementService.listPublished(PageRequest.of(page, 10)));
+        return "student/announcements";
+    }
+}

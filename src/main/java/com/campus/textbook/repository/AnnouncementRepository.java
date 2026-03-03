@@ -1,0 +1,15 @@
+package com.campus.textbook.repository;
+
+import com.campus.textbook.entity.Announcement;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface AnnouncementRepository extends JpaRepository<Announcement, Long> {
+
+    Page<Announcement> findByStatus(Announcement.AnnouncementStatus status, Pageable pageable);
+
+    List<Announcement> findTop10ByStatusOrderByTopDescCreateTimeDesc(Announcement.AnnouncementStatus status);
+}

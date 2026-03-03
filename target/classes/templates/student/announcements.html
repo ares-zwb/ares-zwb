@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::content})}">
+<head>
+    <meta charset="UTF-8"/>
+    <title>系统公告 - 高校教材交易平台</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <h4>系统公告</h4>
+        <div class="list-group">
+            <div class="list-group-item" th:each="a : ${announcements.content}">
+                <h6 th:text="${a.title}">标题</h6>
+                <p class="small text-muted mb-0" th:text="${a.content}">内容</p>
+                <span class="badge bg-secondary" th:text="${#temporals.format(a.publishTime != null ? a.publishTime : a.createTime, 'yyyy-MM-dd')}">日期</span>
+            </div>
+        </div>
+        <nav th:if="${announcements.totalPages > 1}">
+            <ul class="pagination">
+                <li class="page-item" th:classappend="${!announcements.first} ? '' : 'disabled'"><a class="page-link" th:href="@{/student/announcements(page=${announcements.number - 1})}">上一页</a></li>
+                <li class="page-item" th:classappend="${!announcements.last} ? '' : 'disabled'"><a class="page-link" th:href="@{/student/announcements(page=${announcements.number + 1})}">下一页</a></li>
+            </ul>
+        </nav>
+    </div>
+</body>
+</html>

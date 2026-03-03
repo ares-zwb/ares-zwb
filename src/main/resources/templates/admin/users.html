@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::content})}">
+<head><meta charset="UTF-8"/><title>用户管理 - 高校教材交易平台</title></head>
+<body>
+<div th:fragment="content">
+    <h4>用户管理</h4>
+    <p>
+        <a th:href="@{/admin/users}" class="btn btn-sm" th:classappend="${roleFilter == null} ? 'btn-primary' : 'btn-outline-secondary'">全部</a>
+        角色：
+        <a th:href="@{/admin/users(role='STUDENT')}" class="btn btn-sm" th:classappend="${roleFilter == 'STUDENT'} ? 'btn-primary' : 'btn-outline-secondary'">学生</a>
+        <a th:href="@{/admin/users(role='MERCHANT')}" class="btn btn-sm" th:classappend="${roleFilter == 'MERCHANT'} ? 'btn-primary' : 'btn-outline-secondary'">商家</a>
+    </p>
+    <table class="table">
+        <thead><tr><th>ID</th><th>用户名</th><th>姓名</th><th>角色</th><th>审核状态</th><th>注册时间</th><th>操作</th></tr></thead>
+        <tbody>
+        <tr th:each="u : ${users.content}">
+            <td th:text="${u.id}">-</td>
+            <td th:text="${u.username}">-</td>
+            <td th:text="${u.realName}">-</td>
+            <td><span th:if="${u.role.name() == 'STUDENT'}" class="badge bg-info">学生</span><span th:if="${u.role.name() == 'MERCHANT'}" class="badge bg-primary">商家</span><span th:if="${u.role.name() == 'ADMIN'}" class="badge bg-secondary">管理员</span></td>
+            <td>
+                <span th:if="${u.auditStatus.name() == 'PENDING'}" class="badge bg-warning">待审核</span>
+                <span th:if="${u.auditStatus.name() == 'APPROVED'}" class="badge bg-success">已通过</span>
+                <span th:if="${u.auditStatus.name() == 'REJECTED'}" class="badge bg-danger">已拒绝</span>
+            </td>
+            <td th:text="${#temporals.format(u.createTime, 'yyyy-MM-dd')}">-</td>
+            <td><!-- 审核功能已移除，此列保留为空或以后扩展 --></td>
+        </tr>
+        </tbody>
+    </table>
+    <nav th:if="${users.totalPages > 1}">
+        <ul class="pagination">
+            <li class="page-item" th:classappend="${!users.first} ? '' : 'disabled'"><a class="page-link" th:href="@{/admin/users(role=${roleFilter}, page=${users.number - 1})}">上一页</a></li>
+            <li class="page-item" th:classappend="${!users.last} ? '' : 'disabled'"><a class="page-link" th:href="@{/admin/users(role=${roleFilter}, page=${users.number + 1})}">下一页</a></li>
+        </ul>
+    </nav>
+</div>
+</body>
+</html>

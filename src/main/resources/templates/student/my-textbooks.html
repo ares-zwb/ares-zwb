@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::content})}">
+<head>
+    <meta charset="UTF-8"/>
+    <title>我的发布 - 高校教材交易平台</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <h4>我的教材发布</h4>
+        <p><a href="/student/textbook/publish" class="btn btn-primary">发布教材</a></p>
+        <table class="table">
+            <thead><tr><th>教材名</th><th>作者</th><th>价格</th><th>库存</th><th>状态</th><th>发布时间</th></tr></thead>
+            <tbody>
+            <tr th:each="t : ${textbooks.content}">
+                <td><a th:href="@{/textbook/detail/{id}(id=${t.id})}" th:text="${t.name}">-</a></td>
+                <td th:text="${t.author}">-</td>
+                <td th:text="${t.price}">-</td>
+                <td th:text="${t.quantity}">-</td>
+                <td>
+                    <span th:if="${t.status.name() == 'PENDING'}" class="badge bg-warning">待审核</span>
+                    <span th:if="${t.status.name() == 'APPROVED'}" class="badge bg-success">已上架</span>
+                    <span th:if="${t.status.name() == 'REJECTED'}" class="badge bg-danger">已拒绝</span>
+                    <span th:if="${t.status.name() == 'SOLD_OUT'}" class="badge bg-secondary">已售罄</span>
+                </td>
+                <td th:text="${#temporals.format(t.createTime, 'yyyy-MM-dd HH:mm')}">-</td>
+            </tr>
+            </tbody>
+        </table>
+        <nav th:if="${textbooks.totalPages > 1}">
+            <ul class="pagination">
+                <li class="page-item" th:classappend="${!textbooks.first} ? '' : 'disabled'"><a class="page-link" th:href="@{/student/textbook/my(page=${textbooks.number - 1})}">上一页</a></li>
+                <li class="page-item" th:classappend="${!textbooks.last} ? '' : 'disabled'"><a class="page-link" th:href="@{/student/textbook/my(page=${textbooks.number + 1})}">下一页</a></li>
+            </ul>
+        </nav>
+    </div>
+</body>
+</html>
