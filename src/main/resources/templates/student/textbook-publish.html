@@ -13,26 +13,49 @@
         </div>
     </section>
 
-    <div class="card mt-4">
-        <div class="card-body">
-            <form th:action="@{/student/textbook/publish}" method="post" class="row g-3">
-                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                <div class="col-md-6"><label class="form-label">教材名称</label><input type="text" name="name" class="form-control" required/></div>
-                <div class="col-md-6"><label class="form-label">作者</label><input type="text" name="author" class="form-control"/></div>
-                <div class="col-md-6"><label class="form-label">出版社</label><input type="text" name="publisher" class="form-control"/></div>
-                <div class="col-md-6"><label class="form-label">ISBN</label><input type="text" name="isbn" class="form-control"/></div>
-                <div class="col-md-6"><label class="form-label">分类</label><input type="text" name="category" class="form-control" placeholder="例如：专业课、公共课、考研"/></div>
-                <div class="col-md-6"><label class="form-label">成色</label><input type="text" name="condition" class="form-control" placeholder="例如：全新、九成新"/></div>
-                <div class="col-md-6"><label class="form-label">价格</label><input type="number" name="price" step="0.01" class="form-control" required/></div>
-                <div class="col-md-6"><label class="form-label">数量</label><input type="number" name="quantity" value="1" min="1" class="form-control"/></div>
-                <div class="col-12"><label class="form-label">描述</label><textarea name="description" class="form-control" rows="4"></textarea></div>
-                <div class="col-12 d-flex gap-2 justify-content-end">
-                    <a href="/student/textbook/my" class="btn btn-outline-secondary">返回列表</a>
-                    <button type="submit" class="btn btn-primary">提交发布</button>
-                </div>
-            </form>
+    <div class="publish-shell mt-4">
+        <div class="card">
+            <div class="card-body">
+                <form th:action="@{/student/textbook/publish}" method="post" class="row g-3">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <div class="col-md-6"><label class="form-label">教材名称</label><input type="text" name="name" class="form-control" required/></div>
+                    <div class="col-md-6"><label class="form-label">作者</label><input type="text" name="author" class="form-control"/></div>
+                    <div class="col-md-6"><label class="form-label">出版社</label><input type="text" name="publisher" class="form-control"/></div>
+                    <div class="col-md-6"><label class="form-label">ISBN</label><input type="text" name="isbn" class="form-control"/></div>
+                    <div class="col-md-6"><label class="form-label">分类</label><input type="text" name="category" class="form-control" placeholder="例如：专业课、公共课、考研"/></div>
+                    <div class="col-md-6"><label class="form-label">成色</label><input type="text" name="condition" class="form-control" placeholder="例如：全新、九成新"/></div>
+                    <div class="col-md-6"><label class="form-label">价格</label><input type="number" name="price" step="0.01" class="form-control" required/></div>
+                    <div class="col-md-6"><label class="form-label">数量</label><input type="number" name="quantity" value="1" min="1" class="form-control"/></div>
+                    <div class="col-12">
+                        <label class="form-label">封面图片地址</label>
+                        <input type="url" name="coverImage" id="coverImageInput" class="form-control" placeholder="可选：粘贴教材封面 URL，不填则自动生成书封"/>
+                    </div>
+                    <div class="col-12"><label class="form-label">描述</label><textarea name="description" class="form-control" rows="4"></textarea></div>
+                    <div class="col-12 d-flex gap-2 justify-content-end">
+                        <a href="/student/textbook/my" class="btn btn-outline-secondary">返回列表</a>
+                        <button type="submit" class="btn btn-primary">提交发布</button>
+                    </div>
+                </form>
+            </div>
         </div>
+
+        <aside class="publish-side">
+            <img class="cover-preview" id="coverPreview" src="/images/textbooks/1.svg" alt="封面预览"/>
+            <div class="mt-3">
+                <h5 class="mb-2">封面预览</h5>
+                <p class="upload-hint mb-0">如果不填写封面地址，系统会按照教材分类和书名自动生成书封。填写有效图片链接后，这里会实时预览。</p>
+            </div>
+        </aside>
     </div>
+
+    <script>
+        const coverInput = document.getElementById('coverImageInput');
+        const coverPreview = document.getElementById('coverPreview');
+        coverInput?.addEventListener('input', function () {
+            const value = this.value.trim();
+            coverPreview.src = value || '/images/textbooks/1.svg';
+        });
+    </script>
 </div>
 </body>
 </html>

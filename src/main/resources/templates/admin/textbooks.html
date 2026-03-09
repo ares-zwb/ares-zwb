@@ -22,12 +22,22 @@
 
     <div class="table-responsive">
         <table class="table align-middle">
-            <thead><tr><th>ID</th><th>教材名称</th><th>作者</th><th>价格</th><th>发布者</th><th>状态</th><th>发布时间</th><th>操作</th></tr></thead>
+            <thead><tr><th>ID</th><th>教材名称</th><th>价格</th><th>发布者</th><th>状态</th><th>发布时间</th><th>操作</th></tr></thead>
             <tbody>
             <tr th:each="t : ${textbooks.content}">
                 <td th:text="${t.id}">-</td>
-                <td th:text="${t.name}">-</td>
-                <td th:text="${t.author}">-</td>
+                <td>
+                    <div class="table-book-cell">
+                        <img class="table-book-thumb"
+                             th:src="${#strings.isEmpty(t.coverImage)} ? @{/images/textbooks/{id}.svg(id=${t.id})} : ${t.coverImage}"
+                             th:alt="${t.name}"/>
+                        <div class="table-book-meta">
+                            <strong th:text="${t.name}">教材名称</strong>
+                            <span th:text="${#strings.isEmpty(t.author) ? '作者待补充' : t.author}">作者</span>
+                            <span th:text="${#strings.isEmpty(t.category) ? '未分类' : t.category}">分类</span>
+                        </div>
+                    </div>
+                </td>
                 <td th:text="'¥' + ${t.price}">-</td>
                 <td th:text="${t.seller.username}">-</td>
                 <td>

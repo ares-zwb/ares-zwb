@@ -15,7 +15,12 @@
         </div>
     </div>
 
-    <div class="detail-grid">
+    <div class="detail-header-grid mb-4">
+        <section class="detail-cover-panel">
+            <img class="detail-cover"
+                 th:src="${#strings.isEmpty(textbook.coverImage)} ? @{/images/textbooks/{id}.svg(id=${textbook.id})} : ${textbook.coverImage}"
+                 th:alt="${textbook.name}"/>
+        </section>
         <section class="glass-panel detail-summary">
             <div class="d-flex flex-wrap gap-2 mb-3">
                 <span class="badge text-bg-light" th:text="${#strings.isEmpty(textbook.category) ? '未分类' : textbook.category}">分类</span>
@@ -33,7 +38,9 @@
                 <p class="text-muted mb-0" th:text="${#strings.isEmpty(textbook.description) ? '卖家暂未填写更多说明。' : textbook.description}">描述</p>
             </div>
         </section>
+    </div>
 
+    <div class="d-grid gap-4">
         <aside class="card h-100">
             <div class="card-body">
                 <h5 class="mb-3">卖家信息</h5>

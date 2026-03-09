@@ -15,7 +15,7 @@ if (-not $env:DB_PASSWORD) {
 $env:MYSQL_PWD = $env:DB_PASSWORD
 
 try {
-    & mysql "-h$dbHost" "-P$dbPort" "-u$dbUser" $dbName "-e" $Sql
+    & mysql "--default-character-set=utf8mb4" "-h$dbHost" "-P$dbPort" "-u$dbUser" $dbName "-e" $Sql
 } finally {
     Remove-Item Env:MYSQL_PWD -ErrorAction SilentlyContinue
 }

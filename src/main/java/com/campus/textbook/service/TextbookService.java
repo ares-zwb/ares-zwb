@@ -20,9 +20,11 @@ import java.util.List;
 public class TextbookService {
 
     private final TextbookRepository textbookRepository;
+    private final TextbookCatalogService textbookCatalogService;
 
-    public TextbookService(TextbookRepository textbookRepository) {
+    public TextbookService(TextbookRepository textbookRepository, TextbookCatalogService textbookCatalogService) {
         this.textbookRepository = textbookRepository;
+        this.textbookCatalogService = textbookCatalogService;
     }
 
     public Textbook getById(Long id) {
@@ -61,7 +63,11 @@ public class TextbookService {
         t.setSeller(seller);
         t.setStore(store);
         t.setStatus(Textbook.TextbookStatus.PENDING);
-        return textbookRepository.save(t);
+        Textbook saved = textbookRepository.save(t);
+        if (textbookCatalogService.applyCatalogDefaults(saved)) {
+            return textbookRepository.save(saved);
+        }
+        return saved;
     }
 
     @Transactional

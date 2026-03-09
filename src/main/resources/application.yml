@@ -41,3 +41,5 @@ logging:
 app:
   seed:
     enabled: ${APP_SEED_ENABLED:false}
+  catalog:
+    backfill-enabled: ${APP_CATALOG_BACKFILL_ENABLED:true}

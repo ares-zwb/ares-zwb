@@ -91,10 +91,12 @@ public class StudentController {
     public String publish(@RequestParam String name, @RequestParam(required = false) String author,
                           @RequestParam(required = false) String publisher, @RequestParam(required = false) String isbn,
                           @RequestParam(required = false) String category, @RequestParam(required = false) String condition,
-                          @RequestParam java.math.BigDecimal price, @RequestParam(defaultValue = "1") Integer quantity,
-                          @RequestParam(required = false) String description, RedirectAttributes ra) {
+                            @RequestParam java.math.BigDecimal price, @RequestParam(defaultValue = "1") Integer quantity,
+                            @RequestParam(required = false) String description,
+                            @RequestParam(required = false) String coverImage,
+                            RedirectAttributes ra) {
         User user = getCurrentUser();
-        textbookService.publish(user, name, author, publisher, isbn, category, condition, price, quantity, description, null, null);
+        textbookService.publish(user, name, author, publisher, isbn, category, condition, price, quantity, description, coverImage, null);
         ra.addFlashAttribute("success", "教材已提交，等待审核");
         return "redirect:/student/textbook/my";
     }

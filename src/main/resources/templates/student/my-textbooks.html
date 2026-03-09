@@ -19,7 +19,6 @@
             <thead>
             <tr>
                 <th>教材名称</th>
-                <th>作者</th>
                 <th>价格</th>
                 <th>库存</th>
                 <th>状态</th>
@@ -28,8 +27,17 @@
             </thead>
             <tbody>
             <tr th:each="t : ${textbooks.content}">
-                <td><a th:href="@{/textbook/detail/{id}(id=${t.id})}" th:text="${t.name}">教材名称</a></td>
-                <td th:text="${t.author}">-</td>
+                <td>
+                    <div class="table-book-cell">
+                        <img class="table-book-thumb"
+                             th:src="${#strings.isEmpty(t.coverImage)} ? @{/images/textbooks/{id}.svg(id=${t.id})} : ${t.coverImage}"
+                             th:alt="${t.name}"/>
+                        <div class="table-book-meta">
+                            <a th:href="@{/textbook/detail/{id}(id=${t.id})}" th:text="${t.name}">教材名称</a>
+                            <span th:text="${#strings.isEmpty(t.author) ? '作者待补充' : t.author}">作者</span>
+                        </div>
+                    </div>
+                </td>
                 <td th:text="'¥' + ${t.price}">-</td>
                 <td th:text="${t.quantity}">-</td>
                 <td>

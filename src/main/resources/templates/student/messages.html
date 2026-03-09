@@ -9,66 +9,118 @@
     <section class="page-header">
         <div>
             <h2>消息中心 <span th:if="${unreadCount > 0}" class="badge bg-danger ms-2" th:text="${unreadCount}"></span></h2>
-            <p>查看最近会话，和买家或卖家保持沟通。</p>
+            <p>把最近消息流、当前会话和发送入口放在同一个界面里，减少来回跳转。</p>
         </div>
     </section>
 
-    <div th:if="${conversation != null}" class="card mt-4">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <span>与 <strong th:text="${otherUser.realName} ?: ${otherUser.username}">对方用户</strong> 的会话</span>
-            <a th:href="@{/student/messages}" class="btn btn-sm btn-outline-secondary">返回列表</a>
-        </div>
-        <div class="card-body" style="max-height: 360px; overflow-y: auto;">
-            <div th:each="m : ${conversation}" class="mb-3">
-                <div th:classappend="${m.sender.id == user.id} ? 'text-end' : ''">
-                    <span class="badge bg-secondary" th:text="${m.sender.username}">-</span>
-                    <span class="mx-2" th:text="${m.content}">消息内容</span>
-                    <small class="text-muted" th:text="${#temporals.format(m.createTime, 'MM-dd HH:mm')}">-</small>
-                </div>
+    <div class="message-shell mt-4">
+        <div class="message-overview">
+            <div class="message-stat">
+                <div class="label">未读消息</div>
+                <strong th:text="${unreadCount}">0</strong>
+                <p>优先处理新的咨询和回复。</p>
+            </div>
+            <div class="message-stat">
+                <div class="label">当前状态</div>
+                <strong th:text="${conversation != null} ? '会话中' : '查看消息流'">查看消息流</strong>
+                <p th:text="${conversation != null} ? '已打开完整对话，可以继续发送消息。' : '从左侧消息流进入任意一段对话。'">从左侧消息流进入任意一段对话。</p>
+            </div>
+            <div class="message-stat">
+                <div class="label">最近窗口</div>
+                <strong th:text="${conversation != null and otherUser != null} ? (${otherUser.realName} ?: ${otherUser.username}) : '全部会话'">全部会话</strong>
+                <p>支持与卖家或买家持续沟通，不会丢失上下文。</p>
             </div>
         </div>
-        <div class="card-footer">
-            <form th:action="@{/student/message/send}" method="post" class="d-flex gap-2">
-                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                <input type="hidden" name="receiverId" th:value="${otherUser.id}"/>
-                <input type="text" name="content" class="form-control" placeholder="输入消息内容..." required/>
-                <button type="submit" class="btn btn-primary">发送</button>
-            </form>
-        </div>
-    </div>
 
-    <div th:if="${conversation == null}" class="mt-4">
-        <div class="table-responsive">
-            <table class="table align-middle">
-                <thead>
-                <tr>
-                    <th>发送者</th>
-                    <th>接收者</th>
-                    <th>内容预览</th>
-                    <th>时间</th>
-                    <th>操作</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="m : ${messages.content}">
-                    <td th:text="${m.sender.username}">-</td>
-                    <td th:text="${m.receiver.username}">-</td>
-                    <td><a th:href="@{/student/messages(withUser=${m.sender.id == user.id ? m.receiver.id : m.sender.id})}" th:text="${#strings.abbreviate(m.content, 30)}">内容</a></td>
-                    <td th:text="${#temporals.format(m.createTime, 'yyyy-MM-dd HH:mm')}">-</td>
-                    <td><a th:href="@{/student/messages(withUser=${m.sender.id == user.id ? m.receiver.id : m.sender.id})}" class="btn btn-sm btn-outline-primary">查看会话</a></td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-        <p th:if="${#lists.isEmpty(messages.content)}" class="text-muted mt-3 mb-0">暂无消息。可以在教材详情页点击“联系卖家”开始沟通。</p>
-    </div>
+        <div class="message-layout">
+            <aside class="message-sidebar">
+                <div class="message-sidebar-header">
+                    <div>
+                        <h5>最近消息流</h5>
+                        <p>按最近消息时间查看往来记录。</p>
+                    </div>
+                    <a th:href="@{/student/messages}" class="btn btn-sm btn-outline-secondary">刷新</a>
+                </div>
+                <div th:if="${#lists.isEmpty(messages.content)}" class="message-empty">
+                    <div class="icon-wrap"><i class="bi bi-chat-square-text"></i></div>
+                    <div>
+                        <h5 class="mb-2">还没有消息</h5>
+                        <p class="mb-0">在教材详情页点击“联系卖家”后，会话会出现在这里。</p>
+                    </div>
+                </div>
+                <div th:unless="${#lists.isEmpty(messages.content)}" class="message-stream">
+                    <a th:each="m : ${messages.content}"
+                       th:with="targetUser=${m.sender.id == user.id ? m.receiver : m.sender}"
+                       th:href="@{/student/messages(withUser=${targetUser.id})}"
+                       class="message-card"
+                       th:classappend="${withUser == targetUser.id} ? ' active' : ''">
+                        <div class="message-avatar" th:text="${#strings.substring((targetUser.realName ?: targetUser.username), 0, 1)}">U</div>
+                        <div class="message-card-main">
+                            <div class="message-card-top">
+                                <strong th:text="${targetUser.realName} ?: ${targetUser.username}">对方用户</strong>
+                                <small th:text="${#temporals.format(m.createTime, 'MM-dd HH:mm')}">-</small>
+                            </div>
+                            <p class="message-snippet" th:text="${m.content}">消息内容</p>
+                            <div class="message-direction">
+                                <i th:class="${m.sender.id == user.id} ? 'bi bi-arrow-up-right' : 'bi bi-arrow-down-left'"></i>
+                                <span th:text="${m.sender.id == user.id} ? '你发送了一条消息' : '对方发来新消息'">方向</span>
+                            </div>
+                        </div>
+                        <small th:text="${m.sender.id == user.id} ? '发送' : '接收'">发送</small>
+                    </a>
+                </div>
+            </aside>
 
-    <nav th:if="${messages.totalPages > 1}" class="mt-4">
-        <ul class="pagination justify-content-center">
-            <li class="page-item" th:classappend="${!messages.first} ? '' : 'disabled'"><a class="page-link" th:href="@{/student/messages(withUser=${withUser}, page=${messages.number - 1})}">上一页</a></li>
-            <li class="page-item" th:classappend="${!messages.last} ? '' : 'disabled'"><a class="page-link" th:href="@{/student/messages(withUser=${withUser}, page=${messages.number + 1})}">下一页</a></li>
-        </ul>
-    </nav>
+            <section class="message-thread">
+                <div th:if="${conversation != null}" class="message-thread-header">
+                    <div class="message-thread-meta">
+                        <div class="message-avatar" th:text="${#strings.substring((otherUser.realName ?: otherUser.username), 0, 1)}">U</div>
+                        <div>
+                            <h5 th:text="${otherUser.realName} ?: ${otherUser.username}">对方用户</h5>
+                            <p>完整会话视图，支持继续沟通与快速回复。</p>
+                        </div>
+                    </div>
+                    <a th:href="@{/student/messages}" class="btn btn-sm btn-outline-secondary">返回消息流</a>
+                </div>
+
+                <div th:if="${conversation != null}" class="thread-body">
+                    <div th:each="m : ${conversation}" class="message-row" th:classappend="${m.sender.id == user.id} ? ' mine' : ''">
+                        <div class="message-bubble">
+                            <div class="message-bubble-top">
+                                <strong th:text="${m.sender.id == user.id} ? '我' : (m.sender.realName ?: m.sender.username)">发送者</strong>
+                                <small th:text="${#temporals.format(m.createTime, 'MM-dd HH:mm')}">-</small>
+                            </div>
+                            <p th:text="${m.content}">消息内容</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${conversation != null}" class="message-composer">
+                    <form th:action="@{/student/message/send}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <input type="hidden" name="receiverId" th:value="${otherUser.id}"/>
+                        <input type="text" name="content" class="form-control" placeholder="输入消息内容，继续和对方沟通..." required/>
+                        <button type="submit" class="btn btn-primary">发送消息</button>
+                    </form>
+                </div>
+
+                <div th:if="${conversation == null}" class="message-empty">
+                    <div class="icon-wrap"><i class="bi bi-chat-heart"></i></div>
+                    <div>
+                        <h5 class="mb-2">选择一段会话</h5>
+                        <p class="mb-0">点击左侧任意消息流卡片，即可查看完整聊天记录并发送新消息。</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <nav th:if="${messages.totalPages > 1 and conversation == null}" class="mt-2">
+            <ul class="pagination justify-content-center">
+                <li class="page-item" th:classappend="${!messages.first} ? '' : 'disabled'"><a class="page-link" th:href="@{/student/messages(withUser=${withUser}, page=${messages.number - 1})}">上一页</a></li>
+                <li class="page-item" th:classappend="${!messages.last} ? '' : 'disabled'"><a class="page-link" th:href="@{/student/messages(withUser=${withUser}, page=${messages.number + 1})}">下一页</a></li>
+            </ul>
+        </nav>
+    </div>
 </div>
 </body>
 </html>
