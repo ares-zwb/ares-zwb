@@ -25,17 +25,29 @@ public class LoginAuditHandler implements AuthenticationSuccessHandler {
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
                                         Authentication authentication) throws jakarta.servlet.ServletException, java.io.IOException {
         User user = userRepository.findByUsername(authentication.getName()).orElse(null);
+        String target = "/textbook/list";
+
         if (user != null) {
             auditLogService.log(user, "LOGIN", "登录", "用户登录成功", request);
+            if (user.getRole() == User.UserRole.ADMIN) {
+                target = "/admin/textbooks";
+            } else if (user.getRole() == User.UserRole.STUDENT) {
+                target = "/student/dashboard";
+            } else if (user.getRole() == User.UserRole.MERCHANT) {
+                target = "/merchant/dashboard";
+            }
         }
-        String target = "/textbook/list";
-        if (authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {
-            target = "/admin/textbooks";
-        } else if (authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_STUDENT"))) {
-            target = "/student/dashboard";
-        } else if (authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_MERCHANT"))) {
-            target = "/merchant/dashboard";
+
+        if ("/textbook/list".equals(target)) {
+            if (authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {
+                target = "/admin/textbooks";
+            } else if (authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_STUDENT"))) {
+                target = "/student/dashboard";
+            } else if (authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_MERCHANT"))) {
+                target = "/merchant/dashboard";
+            }
         }
+
         response.sendRedirect(request.getContextPath() + target);
     }
 }
