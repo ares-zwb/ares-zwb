@@ -1,0 +1,549 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.0)
+
+2026-03-04T02:11:44.528+08:00  INFO 7960 --- [高校教材交易平台] [           main] c.c.textbook.TextbookTradingApplication  : Starting TextbookTradingApplication v1.0.0 using Java 17.0.18 with PID 7960 (D:\桌面\毕业设计\target\textbook-trading-1.0.0.jar started by Ares_ in D:\桌面\毕业设计)
+2026-03-04T02:11:44.531+08:00 DEBUG 7960 --- [高校教材交易平台] [           main] c.c.textbook.TextbookTradingApplication  : Running with Spring Boot v3.2.0, Spring v6.1.1
+2026-03-04T02:11:44.531+08:00  INFO 7960 --- [高校教材交易平台] [           main] c.c.textbook.TextbookTradingApplication  : No active profile set, falling back to 1 default profile: "default"
+2026-03-04T02:11:45.598+08:00  INFO 7960 --- [高校教材交易平台] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-03-04T02:11:45.667+08:00  INFO 7960 --- [高校教材交易平台] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 58 ms. Found 7 JPA repository interfaces.
+2026-03-04T02:11:46.621+08:00  INFO 7960 --- [高校教材交易平台] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+2026-03-04T02:11:46.649+08:00  INFO 7960 --- [高校教材交易平台] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-03-04T02:11:46.652+08:00  INFO 7960 --- [高校教材交易平台] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.16]
+2026-03-04T02:11:46.719+08:00  INFO 7960 --- [高校教材交易平台] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-03-04T02:11:46.719+08:00  INFO 7960 --- [高校教材交易平台] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 2088 ms
+2026-03-04T02:11:47.110+08:00  INFO 7960 --- [高校教材交易平台] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-03-04T02:11:47.193+08:00  INFO 7960 --- [高校教材交易平台] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.3.1.Final
+2026-03-04T02:11:47.230+08:00  INFO 7960 --- [高校教材交易平台] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-03-04T02:11:47.695+08:00  INFO 7960 --- [高校教材交易平台] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-03-04T02:11:47.753+08:00  INFO 7960 --- [高校教材交易平台] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-03-04T02:11:48.021+08:00  INFO 7960 --- [高校教材交易平台] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@19d27c27
+2026-03-04T02:11:48.029+08:00  INFO 7960 --- [高校教材交易平台] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-03-04T02:11:48.069+08:00  WARN 7960 --- [高校教材交易平台] [           main] org.hibernate.orm.deprecation            : HHH90000025: MySQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-03-04T02:11:48.896+08:00  INFO 7960 --- [高校教材交易平台] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-03-04T02:11:48.937+08:00 DEBUG 7960 --- [高校教材交易平台] [           main] org.hibernate.SQL                        : 
+    create table message (
+        id bigint not null auto_increment,
+        content varchar(2000) not null,
+        create_time datetime(6) not null,
+        is_read bit,
+        receiver_id bigint not null,
+        related_textbook_id bigint,
+        sender_id bigint not null,
+        primary key (id)
+    ) engine=InnoDB
+Hibernate: 
+    create table message (
+        id bigint not null auto_increment,
+        content varchar(2000) not null,
+        create_time datetime(6) not null,
+        is_read bit,
+        receiver_id bigint not null,
+        related_textbook_id bigint,
+        sender_id bigint not null,
+        primary key (id)
+    ) engine=InnoDB
+2026-03-04T02:11:48.968+08:00 DEBUG 7960 --- [高校教材交易平台] [           main] org.hibernate.SQL                        : 
+    create index idx_message_sender 
+       on message (sender_id)
+Hibernate: 
+    create index idx_message_sender 
+       on message (sender_id)
+2026-03-04T02:11:48.989+08:00 DEBUG 7960 --- [高校教材交易平台] [           main] org.hibernate.SQL                        : 
+    create index idx_message_receiver 
+       on message (receiver_id)
+Hibernate: 
+    create index idx_message_receiver 
+       on message (receiver_id)
+2026-03-04T02:11:49.012+08:00 DEBUG 7960 --- [高校教材交易平台] [           main] org.hibernate.SQL                        : 
+    create index idx_message_related 
+       on message (related_textbook_id)
+Hibernate: 
+    create index idx_message_related 
+       on message (related_textbook_id)
+2026-03-04T02:11:49.077+08:00 DEBUG 7960 --- [高校教材交易平台] [           main] org.hibernate.SQL                        : 
+    alter table message 
+       add constraint FK1d1gspkt9majedsl8i8j9bio1 
+       foreign key (receiver_id) 
+       references sys_user (id)
+Hibernate: 
+    alter table message 
+       add constraint FK1d1gspkt9majedsl8i8j9bio1 
+       foreign key (receiver_id) 
+       references sys_user (id)
+2026-03-04T02:11:49.170+08:00 DEBUG 7960 --- [高校教材交易平台] [           main] org.hibernate.SQL                        : 
+    alter table message 
+       add constraint FK8m7idveph2dc7ioom5rloc0ow 
+       foreign key (related_textbook_id) 
+       references textbook (id)
+Hibernate: 
+    alter table message 
+       add constraint FK8m7idveph2dc7ioom5rloc0ow 
+       foreign key (related_textbook_id) 
+       references textbook (id)
+2026-03-04T02:11:49.255+08:00 DEBUG 7960 --- [高校教材交易平台] [           main] org.hibernate.SQL                        : 
+    alter table message 
+       add constraint FKrqwgpgf7c0gsc5mvdeh3d6vk3 
+       foreign key (sender_id) 
+       references sys_user (id)
+Hibernate: 
+    alter table message 
+       add constraint FKrqwgpgf7c0gsc5mvdeh3d6vk3 
+       foreign key (sender_id) 
+       references sys_user (id)
+2026-03-04T02:11:49.436+08:00  INFO 7960 --- [高校教材交易平台] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-03-04T02:11:49.916+08:00  INFO 7960 --- [高校教材交易平台] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-03-04T02:11:51.301+08:00  INFO 7960 --- [高校教材交易平台] [           main] o.s.b.a.w.s.WelcomePageHandlerMapping    : Adding welcome page template: index
+2026-03-04T02:11:51.763+08:00  INFO 7960 --- [高校教材交易平台] [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@2fff57af, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@6acdb655, org.springframework.security.web.context.SecurityContextHolderFilter@7affa3fb, org.springframework.security.web.header.HeaderWriterFilter@62c229bb, org.springframework.web.filter.CorsFilter@17ae2a19, org.springframework.security.web.csrf.CsrfFilter@7f8ccfcc, org.springframework.security.web.authentication.logout.LogoutFilter@4297f992, org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter@6b62cf8a, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@528a828c, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@375527e2, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@6b9c30af, org.springframework.security.web.access.ExceptionTranslationFilter@16ced6ac, org.springframework.security.web.access.intercept.AuthorizationFilter@38efa316]
+2026-03-04T02:11:52.234+08:00  INFO 7960 --- [高校教材交易平台] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path ''
+2026-03-04T02:11:52.254+08:00  INFO 7960 --- [高校教材交易平台] [           main] c.c.textbook.TextbookTradingApplication  : Started TextbookTradingApplication in 8.236 seconds (process running for 8.831)
+2026-03-04T02:11:52.479+08:00 DEBUG 7960 --- [高校教材交易平台] [           main] org.hibernate.SQL                        : 
+    select
+        u1_0.id,
+        u1_0.audit_remark,
+        u1_0.audit_status,
+        u1_0.avatar,
+        u1_0.create_time,
+        u1_0.email,
+        u1_0.enabled,
+        u1_0.password,
+        u1_0.phone,
+        u1_0.real_name,
+        u1_0.role,
+        u1_0.student_no,
+        u1_0.update_time,
+        u1_0.username 
+    from
+        sys_user u1_0 
+    where
+        u1_0.username=?
+Hibernate: 
+    select
+        u1_0.id,
+        u1_0.audit_remark,
+        u1_0.audit_status,
+        u1_0.avatar,
+        u1_0.create_time,
+        u1_0.email,
+        u1_0.enabled,
+        u1_0.password,
+        u1_0.phone,
+        u1_0.real_name,
+        u1_0.role,
+        u1_0.student_no,
+        u1_0.update_time,
+        u1_0.username 
+    from
+        sys_user u1_0 
+    where
+        u1_0.username=?
+2026-03-04T02:11:52.712+08:00  INFO 7960 --- [高校教材交易平台] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-03-04T02:11:52.717+08:00  INFO 7960 --- [高校教材交易平台] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-03-04T02:11:52.719+08:00  INFO 7960 --- [高校教材交易平台] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2026-03-04T02:11:52.727+08:00  WARN 7960 --- [高校教材交易平台] [nio-8080-exec-1] o.s.w.s.h.HandlerMappingIntrospector     : Cache miss for REQUEST dispatch to '/login' (previous null). Performing CorsConfiguration lookup. This is logged once only at WARN level, and every time at TRACE.
+2026-03-04T02:11:53.067+08:00 DEBUG 7960 --- [高校教材交易平台] [nio-8080-exec-3] org.hibernate.SQL                        : 
+    select
+        u1_0.id,
+        u1_0.audit_remark,
+        u1_0.audit_status,
+        u1_0.avatar,
+        u1_0.create_time,
+        u1_0.email,
+        u1_0.enabled,
+        u1_0.password,
+        u1_0.phone,
+        u1_0.real_name,
+        u1_0.role,
+        u1_0.student_no,
+        u1_0.update_time,
+        u1_0.username 
+    from
+        sys_user u1_0 
+    where
+        u1_0.username=?
+Hibernate: 
+    select
+        u1_0.id,
+        u1_0.audit_remark,
+        u1_0.audit_status,
+        u1_0.avatar,
+        u1_0.create_time,
+        u1_0.email,
+        u1_0.enabled,
+        u1_0.password,
+        u1_0.phone,
+        u1_0.real_name,
+        u1_0.role,
+        u1_0.student_no,
+        u1_0.update_time,
+        u1_0.username 
+    from
+        sys_user u1_0 
+    where
+        u1_0.username=?
+2026-03-04T02:11:53.126+08:00 DEBUG 7960 --- [高校教材交易平台] [nio-8080-exec-3] org.hibernate.SQL                        : 
+    select
+        u1_0.id,
+        u1_0.audit_remark,
+        u1_0.audit_status,
+        u1_0.avatar,
+        u1_0.create_time,
+        u1_0.email,
+        u1_0.enabled,
+        u1_0.password,
+        u1_0.phone,
+        u1_0.real_name,
+        u1_0.role,
+        u1_0.student_no,
+        u1_0.update_time,
+        u1_0.username 
+    from
+        sys_user u1_0 
+    where
+        u1_0.username=?
+Hibernate: 
+    select
+        u1_0.id,
+        u1_0.audit_remark,
+        u1_0.audit_status,
+        u1_0.avatar,
+        u1_0.create_time,
+        u1_0.email,
+        u1_0.enabled,
+        u1_0.password,
+        u1_0.phone,
+        u1_0.real_name,
+        u1_0.role,
+        u1_0.student_no,
+        u1_0.update_time,
+        u1_0.username 
+    from
+        sys_user u1_0 
+    where
+        u1_0.username=?
+2026-03-04T02:11:53.173+08:00 DEBUG 7960 --- [高校教材交易平台] [nio-8080-exec-3] org.hibernate.SQL                        : 
+    insert 
+    into
+        audit_log
+        (action, create_time, description, ip_address, module, user_id) 
+    values
+        (?, ?, ?, ?, ?, ?)
+Hibernate: 
+    insert 
+    into
+        audit_log
+        (action, create_time, description, ip_address, module, user_id) 
+    values
+        (?, ?, ?, ?, ?, ?)
+2026-03-04T02:11:53.194+08:00  WARN 7960 --- [高校教材交易平台] [nio-8080-exec-3] o.s.w.s.h.HandlerMappingIntrospector     : Cache miss for REQUEST dispatch to '/student/dashboard' (previous null). Performing MatchableHandlerMapping lookup. This is logged once only at WARN level, and every time at TRACE.
+2026-03-04T02:11:53.209+08:00 DEBUG 7960 --- [高校教材交易平台] [nio-8080-exec-3] org.hibernate.SQL                        : 
+    select
+        u1_0.id,
+        u1_0.audit_remark,
+        u1_0.audit_status,
+        u1_0.avatar,
+        u1_0.create_time,
+        u1_0.email,
+        u1_0.enabled,
+        u1_0.password,
+        u1_0.phone,
+        u1_0.real_name,
+        u1_0.role,
+        u1_0.student_no,
+        u1_0.update_time,
+        u1_0.username 
+    from
+        sys_user u1_0 
+    where
+        u1_0.username=?
+Hibernate: 
+    select
+        u1_0.id,
+        u1_0.audit_remark,
+        u1_0.audit_status,
+        u1_0.avatar,
+        u1_0.create_time,
+        u1_0.email,
+        u1_0.enabled,
+        u1_0.password,
+        u1_0.phone,
+        u1_0.real_name,
+        u1_0.role,
+        u1_0.student_no,
+        u1_0.update_time,
+        u1_0.username 
+    from
+        sys_user u1_0 
+    where
+        u1_0.username=?
+2026-03-04T02:11:53.214+08:00 DEBUG 7960 --- [高校教材交易平台] [nio-8080-exec-3] org.hibernate.SQL                        : 
+    select
+        a1_0.id,
+        a1_0.content,
+        a1_0.create_time,
+        a1_0.creator_id,
+        a1_0.publish_time,
+        a1_0.status,
+        a1_0.title,
+        a1_0.top,
+        a1_0.update_time 
+    from
+        announcement a1_0 
+    where
+        a1_0.status=? 
+    order by
+        a1_0.top desc,
+        a1_0.create_time desc 
+    limit
+        ?
+Hibernate: 
+    select
+        a1_0.id,
+        a1_0.content,
+        a1_0.create_time,
+        a1_0.creator_id,
+        a1_0.publish_time,
+        a1_0.status,
+        a1_0.title,
+        a1_0.top,
+        a1_0.update_time 
+    from
+        announcement a1_0 
+    where
+        a1_0.status=? 
+    order by
+        a1_0.top desc,
+        a1_0.create_time desc 
+    limit
+        ?
+2026-03-04T02:11:53.221+08:00 DEBUG 7960 --- [高校教材交易平台] [nio-8080-exec-3] org.hibernate.SQL                        : 
+    select
+        count(m1_0.id) 
+    from
+        message m1_0 
+    where
+        m1_0.receiver_id=? 
+        and m1_0.is_read=?
+Hibernate: 
+    select
+        count(m1_0.id) 
+    from
+        message m1_0 
+    where
+        m1_0.receiver_id=? 
+        and m1_0.is_read=?
+2026-03-04T02:11:53.330+08:00 DEBUG 7960 --- [高校教材交易平台] [nio-8080-exec-5] org.hibernate.SQL                        : 
+    select
+        u1_0.id,
+        u1_0.audit_remark,
+        u1_0.audit_status,
+        u1_0.avatar,
+        u1_0.create_time,
+        u1_0.email,
+        u1_0.enabled,
+        u1_0.password,
+        u1_0.phone,
+        u1_0.real_name,
+        u1_0.role,
+        u1_0.student_no,
+        u1_0.update_time,
+        u1_0.username 
+    from
+        sys_user u1_0 
+    where
+        u1_0.username=?
+Hibernate: 
+    select
+        u1_0.id,
+        u1_0.audit_remark,
+        u1_0.audit_status,
+        u1_0.avatar,
+        u1_0.create_time,
+        u1_0.email,
+        u1_0.enabled,
+        u1_0.password,
+        u1_0.phone,
+        u1_0.real_name,
+        u1_0.role,
+        u1_0.student_no,
+        u1_0.update_time,
+        u1_0.username 
+    from
+        sys_user u1_0 
+    where
+        u1_0.username=?
+2026-03-04T02:11:53.391+08:00 DEBUG 7960 --- [高校教材交易平台] [nio-8080-exec-5] org.hibernate.SQL                        : 
+    select
+        u1_0.id,
+        u1_0.audit_remark,
+        u1_0.audit_status,
+        u1_0.avatar,
+        u1_0.create_time,
+        u1_0.email,
+        u1_0.enabled,
+        u1_0.password,
+        u1_0.phone,
+        u1_0.real_name,
+        u1_0.role,
+        u1_0.student_no,
+        u1_0.update_time,
+        u1_0.username 
+    from
+        sys_user u1_0 
+    where
+        u1_0.username=?
+Hibernate: 
+    select
+        u1_0.id,
+        u1_0.audit_remark,
+        u1_0.audit_status,
+        u1_0.avatar,
+        u1_0.create_time,
+        u1_0.email,
+        u1_0.enabled,
+        u1_0.password,
+        u1_0.phone,
+        u1_0.real_name,
+        u1_0.role,
+        u1_0.student_no,
+        u1_0.update_time,
+        u1_0.username 
+    from
+        sys_user u1_0 
+    where
+        u1_0.username=?
+2026-03-04T02:11:53.396+08:00 DEBUG 7960 --- [高校教材交易平台] [nio-8080-exec-5] org.hibernate.SQL                        : 
+    insert 
+    into
+        audit_log
+        (action, create_time, description, ip_address, module, user_id) 
+    values
+        (?, ?, ?, ?, ?, ?)
+Hibernate: 
+    insert 
+    into
+        audit_log
+        (action, create_time, description, ip_address, module, user_id) 
+    values
+        (?, ?, ?, ?, ?, ?)
+2026-03-04T02:11:53.406+08:00 DEBUG 7960 --- [高校教材交易平台] [nio-8080-exec-6] org.hibernate.SQL                        : 
+    select
+        u1_0.id,
+        u1_0.audit_remark,
+        u1_0.audit_status,
+        u1_0.avatar,
+        u1_0.create_time,
+        u1_0.email,
+        u1_0.enabled,
+        u1_0.password,
+        u1_0.phone,
+        u1_0.real_name,
+        u1_0.role,
+        u1_0.student_no,
+        u1_0.update_time,
+        u1_0.username 
+    from
+        sys_user u1_0 
+    where
+        u1_0.username=?
+Hibernate: 
+    select
+        u1_0.id,
+        u1_0.audit_remark,
+        u1_0.audit_status,
+        u1_0.avatar,
+        u1_0.create_time,
+        u1_0.email,
+        u1_0.enabled,
+        u1_0.password,
+        u1_0.phone,
+        u1_0.real_name,
+        u1_0.role,
+        u1_0.student_no,
+        u1_0.update_time,
+        u1_0.username 
+    from
+        sys_user u1_0 
+    where
+        u1_0.username=?
+2026-03-04T02:11:53.406+08:00 DEBUG 7960 --- [高校教材交易平台] [nio-8080-exec-6] org.hibernate.SQL                        : 
+    select
+        s1_0.id,
+        s1_0.address,
+        s1_0.contact_phone,
+        s1_0.create_time,
+        s1_0.description,
+        s1_0.logo,
+        s1_0.merchant_id,
+        s1_0.store_name,
+        s1_0.update_time 
+    from
+        store s1_0 
+    where
+        s1_0.merchant_id=?
+Hibernate: 
+    select
+        s1_0.id,
+        s1_0.address,
+        s1_0.contact_phone,
+        s1_0.create_time,
+        s1_0.description,
+        s1_0.logo,
+        s1_0.merchant_id,
+        s1_0.store_name,
+        s1_0.update_time 
+    from
+        store s1_0 
+    where
+        s1_0.merchant_id=?
+2026-03-04T02:11:53.411+08:00 DEBUG 7960 --- [高校教材交易平台] [nio-8080-exec-6] org.hibernate.SQL                        : 
+    select
+        count(t1_0.id) 
+    from
+        textbook t1_0 
+    where
+        t1_0.seller_id=? 
+        and t1_0.status=?
+Hibernate: 
+    select
+        count(t1_0.id) 
+    from
+        textbook t1_0 
+    where
+        t1_0.seller_id=? 
+        and t1_0.status=?
+2026-03-04T02:11:53.416+08:00 DEBUG 7960 --- [高校教材交易平台] [nio-8080-exec-6] org.hibernate.SQL                        : 
+    select
+        count(o1_0.id) 
+    from
+        orders o1_0 
+    where
+        o1_0.seller_id=?
+Hibernate: 
+    select
+        count(o1_0.id) 
+    from
+        orders o1_0 
+    where
+        o1_0.seller_id=?
+2026-03-04T02:11:53.425+08:00 DEBUG 7960 --- [高校教材交易平台] [nio-8080-exec-6] org.hibernate.SQL                        : 
+    select
+        coalesce(sum(o1_0.total_amount), 0) 
+    from
+        orders o1_0 
+    where
+        o1_0.seller_id=? 
+        and o1_0.status=?
+Hibernate: 
+    select
+        coalesce(sum(o1_0.total_amount), 0) 
+    from
+        orders o1_0 
+    where
+        o1_0.seller_id=? 
+        and o1_0.status=?

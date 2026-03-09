@@ -44,6 +44,10 @@ public class MerchantController {
         this.orderRepository = orderRepository;
     }
 
+    private int normalizePage(int page) {
+        return Math.max(page, 0);
+    }
+
     private User getCurrentUser() {
         User u = SecurityUtils.getCurrentUser(userRepository);
         if (u == null) throw new RuntimeException("请先登录");
@@ -85,16 +89,64 @@ public class MerchantController {
     }
 
     @GetMapping("/textbook/list")
-    public String textbooks(@RequestParam(required = false) String status, @RequestParam(defaultValue = "0") int page, Model model) {
+    public String textbooks(@RequestParam(required = false) String status,
+                            @RequestParam(required = false) String keyword,
+                            @RequestParam(defaultValue = "0") int page, Model model) {
         User user = getCurrentUser();
         Textbook.TextbookStatus st = null;
         try {
             if (status != null && !status.isEmpty()) st = Textbook.TextbookStatus.valueOf(status);
         } catch (IllegalArgumentException ignored) {}
-        Page<Textbook> list = textbookService.findBySeller(user, st, PageRequest.of(page, 10));
+        Page<Textbook> list = textbookService.findBySellerWithFilters(user, st, keyword, PageRequest.of(normalizePage(page), 10));
         model.addAttribute("textbooks", list);
         model.addAttribute("statusFilter", status);
+        model.addAttribute("keyword", keyword);
         return "merchant/textbooks";
+    }
+
+    @PostMapping("/textbook/{id}/update")
+    public String updateTextbook(@PathVariable Long id,
+                                 @RequestParam(required = false) BigDecimal price,
+                                 @RequestParam(required = false) Integer quantity,
+                                 @RequestParam(required = false) String description,
+                                 @RequestParam(required = false) String status,
+                                 @RequestParam(required = false) String keyword,
+                                 @RequestParam(required = false) Integer page,
+                                 RedirectAttributes ra) {
+        User user = getCurrentUser();
+        try {
+            textbookService.updateBySeller(id, user, price, quantity, description);
+            ra.addFlashAttribute("success", "教材信息已更新");
+        } catch (Exception e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/merchant/textbook/list" + buildTextbookQuery(status, keyword, page);
+    }
+
+    @PostMapping("/textbook/{id}/status")
+    public String changeTextbookStatus(@PathVariable Long id,
+                                       @RequestParam String action,
+                                       @RequestParam(required = false) String status,
+                                       @RequestParam(required = false) String keyword,
+                                       @RequestParam(required = false) Integer page,
+                                       RedirectAttributes ra) {
+        User user = getCurrentUser();
+        Textbook.TextbookStatus target;
+        if ("up".equalsIgnoreCase(action)) {
+            target = Textbook.TextbookStatus.APPROVED;
+        } else if ("down".equalsIgnoreCase(action)) {
+            target = Textbook.TextbookStatus.SOLD_OUT;
+        } else {
+            ra.addFlashAttribute("error", "无效操作");
+            return "redirect:/merchant/textbook/list" + buildTextbookQuery(status, keyword, page);
+        }
+        try {
+            textbookService.changeStatusBySeller(id, user, target);
+            ra.addFlashAttribute("success", target == Textbook.TextbookStatus.APPROVED ? "教材已上架" : "教材已下架");
+        } catch (Exception e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/merchant/textbook/list" + buildTextbookQuery(status, keyword, page);
     }
 
     @GetMapping("/textbook/batch")
@@ -123,9 +175,14 @@ public class MerchantController {
             BigDecimal price = prices != null && i < prices.size() ? prices.get(i) : BigDecimal.ZERO;
             Integer qty = quantities != null && i < quantities.size() ? quantities.get(i) : 1;
             String isbn = isbns != null && i < isbns.size() ? isbns.get(i) : "";
-            if (!name.isBlank()) {
-                items.add(new TextbookService.TextbookDto(name, author, null, isbn, null, null, price, qty, null, null));
+            String normalizedName = name == null ? "" : name.trim();
+            if (!normalizedName.isEmpty() && price != null && price.compareTo(BigDecimal.ZERO) > 0 && qty != null && qty > 0) {
+                items.add(new TextbookService.TextbookDto(normalizedName, author, null, isbn, null, null, price, qty, null, null));
             }
+        }
+        if (items.isEmpty()) {
+            ra.addFlashAttribute("error", "请至少填写一条完整且合法的教材数据（名称、价格>0、库存>0）");
+            return "redirect:/merchant/textbook/batch";
         }
         textbookService.batchPublish(user, store, items);
         ra.addFlashAttribute("success", "已提交 " + items.size() + " 本教材，等待审核");
@@ -139,7 +196,7 @@ public class MerchantController {
         try {
             if (status != null && !status.isEmpty()) st = Order.OrderStatus.valueOf(status);
         } catch (IllegalArgumentException ignored) {}
-        Page<Order> list = orderService.findBySeller(user, st, PageRequest.of(page, 10));
+        Page<Order> list = orderService.findBySeller(user, st, PageRequest.of(normalizePage(page), 10));
         model.addAttribute("orders", list);
         model.addAttribute("statusFilter", status);
         return "merchant/orders";
@@ -172,6 +229,20 @@ public class MerchantController {
         return sb.length() > 0 ? "?" + sb : "";
     }
 
+    private String buildTextbookQuery(String status, String keyword, Integer page) {
+        StringBuilder sb = new StringBuilder();
+        if (status != null && !status.isEmpty()) sb.append("status=").append(status);
+        if (keyword != null && !keyword.isEmpty()) {
+            if (sb.length() > 0) sb.append("&");
+            sb.append("keyword=").append(keyword);
+        }
+        if (page != null && page >= 0) {
+            if (sb.length() > 0) sb.append("&");
+            sb.append("page=").append(page);
+        }
+        return sb.length() > 0 ? "?" + sb : "";
+    }
+
     @PostMapping("/order/{id}/complete")
     public String completeOrder(@PathVariable Long id, @RequestParam(required = false) String status, @RequestParam(required = false) Integer page, RedirectAttributes ra) {
         User user = getCurrentUser();
@@ -192,7 +263,7 @@ public class MerchantController {
     @GetMapping("/finance")
     public String finance(@RequestParam(required = false) Integer days, Model model) {
         User user = getCurrentUser();
-        int dayRange = (days != null && days > 0) ? days : 30;
+        int dayRange = (days != null && days > 0) ? Math.min(days, 365) : 30;
         var end = java.time.LocalDateTime.now();
         var start = end.minusDays(dayRange);
         BigDecimal totalRevenue = orderService.getSellerRevenue(user);
@@ -218,8 +289,9 @@ public class MerchantController {
                 model.addAttribute("otherUser", other);
             }
         }
-        Page<Message> list = messageService.getMyMessages(user, PageRequest.of(page, 20));
+        Page<Message> list = messageService.getMyMessages(user, PageRequest.of(normalizePage(page), 20));
         model.addAttribute("messages", list);
+        model.addAttribute("withUser", withUser);
         model.addAttribute("unreadCount", messageService.countUnread(user));
         model.addAttribute("user", user);
         return "merchant/messages";
@@ -229,6 +301,7 @@ public class MerchantController {
     public String sendMessage(@RequestParam Long receiverId, @RequestParam String content,
                               @RequestParam(required = false) Long textbookId, RedirectAttributes ra) {
         User sender = getCurrentUser();
+        String normalizedContent = content == null ? "" : content.trim();
         User receiver = userService.getById(receiverId);
         if (receiver == null) {
             ra.addFlashAttribute("error", "接收者不存在");
@@ -238,8 +311,12 @@ public class MerchantController {
             ra.addFlashAttribute("error", "不能给自己发消息");
             return "redirect:/merchant/messages";
         }
+        if (normalizedContent.isEmpty()) {
+            ra.addFlashAttribute("error", "消息内容不能为空");
+            return "redirect:/merchant/messages?withUser=" + receiverId;
+        }
         Textbook textbook = textbookId != null ? textbookService.getById(textbookId) : null;
-        messageService.send(sender, receiver, content, textbook);
+        messageService.send(sender, receiver, normalizedContent, textbook);
         ra.addFlashAttribute("success", "消息已发送");
         return "redirect:/merchant/messages?withUser=" + receiverId;
     }

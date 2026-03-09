@@ -1,24 +1,43 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::content})}">
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout-modern :: layout(~{::content})}">
 <head>
     <meta charset="UTF-8"/>
     <title>订单管理 - 高校教材交易平台</title>
 </head>
 <body>
-    <div th:fragment="content">
-        <h4>订单管理</h4>
-        <p class="mb-2">
-            <a th:href="@{/student/orders(type='buy')}" class="btn btn-sm" th:classappend="${orderType != 'sell'} ? 'btn-primary' : 'btn-outline-secondary'">我购买的</a>
-            <a th:href="@{/student/orders(type='sell')}" class="btn btn-sm" th:classappend="${orderType == 'sell'} ? 'btn-primary' : 'btn-outline-secondary'">我出售的</a>
-        </p>
-        <p>
-            <a th:href="@{/student/orders(type=${orderType})}" class="btn btn-sm" th:classappend="${statusFilter == null} ? 'btn-primary' : 'btn-outline-secondary'">全部</a>
-            <a th:href="@{/student/orders(type=${orderType}, status='PENDING')}" class="btn btn-sm" th:classappend="${statusFilter == 'PENDING'} ? 'btn-primary' : 'btn-outline-secondary'">待付款</a>
-            <a th:href="@{/student/orders(type=${orderType}, status='PAID')}" class="btn btn-sm" th:classappend="${statusFilter == 'PAID'} ? 'btn-primary' : 'btn-outline-secondary'">已付款</a>
-            <a th:href="@{/student/orders(type=${orderType}, status='COMPLETED')}" class="btn btn-sm" th:classappend="${statusFilter == 'COMPLETED'} ? 'btn-primary' : 'btn-outline-secondary'">已完成</a>
-        </p>
-        <table class="table">
-            <thead><tr><th>订单号</th><th th:if="${orderType != 'sell'}">卖家</th><th th:if="${orderType == 'sell'}">买家</th><th>金额</th><th>状态</th><th>时间</th><th>操作</th></tr></thead>
+<div th:fragment="content">
+    <section class="page-header">
+        <div>
+            <h2>订单管理</h2>
+            <p>区分查看购买订单和出售订单，按状态快速筛选。</p>
+        </div>
+    </section>
+
+    <div class="d-flex flex-wrap gap-2 mt-4 mb-3">
+        <a th:href="@{/student/orders(type='buy')}" class="btn btn-sm" th:classappend="${orderType != 'sell'} ? 'btn-primary' : 'btn-outline-secondary'">我购买的</a>
+        <a th:href="@{/student/orders(type='sell')}" class="btn btn-sm" th:classappend="${orderType == 'sell'} ? 'btn-primary' : 'btn-outline-secondary'">我出售的</a>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a th:href="@{/student/orders(type=${orderType})}" class="btn btn-sm" th:classappend="${statusFilter == null} ? 'btn-primary' : 'btn-outline-secondary'">全部</a>
+        <a th:href="@{/student/orders(type=${orderType}, status='PENDING')}" class="btn btn-sm" th:classappend="${statusFilter == 'PENDING'} ? 'btn-primary' : 'btn-outline-secondary'">待支付</a>
+        <a th:href="@{/student/orders(type=${orderType}, status='PAID')}" class="btn btn-sm" th:classappend="${statusFilter == 'PAID'} ? 'btn-primary' : 'btn-outline-secondary'">已支付</a>
+        <a th:href="@{/student/orders(type=${orderType}, status='COMPLETED')}" class="btn btn-sm" th:classappend="${statusFilter == 'COMPLETED'} ? 'btn-primary' : 'btn-outline-secondary'">已完成</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+            <tr>
+                <th>订单号</th>
+                <th th:if="${orderType != 'sell'}">卖家</th>
+                <th th:if="${orderType == 'sell'}">买家</th>
+                <th>金额</th>
+                <th>状态</th>
+                <th>时间</th>
+                <th>操作</th>
+            </tr>
+            </thead>
             <tbody>
             <tr th:each="o : ${orders.content}">
                 <td th:text="${o.orderNo}">-</td>
@@ -26,20 +45,20 @@
                 <td th:if="${orderType == 'sell'}" th:text="${o.buyer.realName} ?: ${o.buyer.username}">-</td>
                 <td th:text="'¥' + ${o.totalAmount}">-</td>
                 <td>
-                    <span th:if="${o.status.name() == 'PENDING'}" class="badge bg-warning">待付款</span>
-                    <span th:if="${o.status.name() == 'PAID'}" class="badge bg-info">已付款</span>
+                    <span th:if="${o.status.name() == 'PENDING'}" class="badge bg-warning text-dark">待支付</span>
+                    <span th:if="${o.status.name() == 'PAID'}" class="badge bg-info text-dark">已支付</span>
                     <span th:if="${o.status.name() == 'SHIPPED'}" class="badge bg-primary">已发货</span>
                     <span th:if="${o.status.name() == 'COMPLETED'}" class="badge bg-success">已完成</span>
                     <span th:if="${o.status.name() == 'CANCELLED'}" class="badge bg-secondary">已取消</span>
                 </td>
                 <td th:text="${#temporals.format(o.createTime, 'yyyy-MM-dd HH:mm')}">-</td>
                 <td>
-                    <div th:if="${orderType != 'sell'}">
-                        <form th:if="${o.status.name() == 'PENDING'}" th:action="@{/student/order/{id}/pay(id=${o.id}, type=${orderType}, status=${statusFilter})}" method="post" class="d-inline">
+                    <div th:if="${orderType != 'sell'}" class="d-flex gap-2 flex-wrap">
+                        <form th:if="${o.status.name() == 'PENDING'}" th:action="@{/student/order/{id}/pay(id=${o.id}, type=${orderType}, status=${statusFilter})}" method="post">
                             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                            <button type="submit" class="btn btn-sm btn-success">付款</button>
+                            <button type="submit" class="btn btn-sm btn-success">支付</button>
                         </form>
-                        <form th:if="${o.status.name() == 'PENDING'}" th:action="@{/student/order/{id}/cancel(id=${o.id}, type=${orderType}, status=${statusFilter})}" method="post" class="d-inline">
+                        <form th:if="${o.status.name() == 'PENDING'}" th:action="@{/student/order/{id}/cancel(id=${o.id}, type=${orderType}, status=${statusFilter})}" method="post">
                             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                             <button type="submit" class="btn btn-sm btn-outline-danger">取消</button>
                         </form>
@@ -48,12 +67,14 @@
             </tr>
             </tbody>
         </table>
-        <nav th:if="${orders.totalPages > 1}">
-            <ul class="pagination">
-                <li class="page-item" th:classappend="${!orders.first} ? '' : 'disabled'"><a class="page-link" th:href="@{/student/orders(type=${orderType}, status=${statusFilter}, page=${orders.number - 1})}">上一页</a></li>
-                <li class="page-item" th:classappend="${!orders.last} ? '' : 'disabled'"><a class="page-link" th:href="@{/student/orders(type=${orderType}, status=${statusFilter}, page=${orders.number + 1})}">下一页</a></li>
-            </ul>
-        </nav>
     </div>
+
+    <nav th:if="${orders.totalPages > 1}" class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${!orders.first} ? '' : 'disabled'"><a class="page-link" th:href="@{/student/orders(type=${orderType}, status=${statusFilter}, page=${orders.number - 1})}">上一页</a></li>
+            <li class="page-item" th:classappend="${!orders.last} ? '' : 'disabled'"><a class="page-link" th:href="@{/student/orders(type=${orderType}, status=${statusFilter}, page=${orders.number + 1})}">下一页</a></li>
+        </ul>
+    </nav>
+</div>
 </body>
 </html>

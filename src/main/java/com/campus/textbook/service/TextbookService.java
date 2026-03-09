@@ -82,6 +82,27 @@ public class TextbookService {
         return textbookRepository.findBySeller(seller, pageable);
     }
 
+    public Page<Textbook> findBySellerWithFilters(User seller, Textbook.TextbookStatus status, String keyword, Pageable pageable) {
+        Specification<Textbook> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            predicates.add(cb.equal(root.get("seller"), seller));
+            if (status != null) {
+                predicates.add(cb.equal(root.get("status"), status));
+            }
+            if (keyword != null && !keyword.trim().isEmpty()) {
+                String pattern = "%" + keyword.trim().toLowerCase() + "%";
+                predicates.add(cb.or(
+                        cb.like(cb.lower(root.get("name")), pattern),
+                        cb.like(cb.lower(root.get("author")), pattern),
+                        cb.like(cb.lower(root.get("isbn")), pattern),
+                        cb.like(cb.lower(root.get("category")), pattern)
+                ));
+            }
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+        return textbookRepository.findAll(spec, pageable);
+    }
+
     @Transactional
     public Textbook audit(Long id, Textbook.TextbookStatus status, String remark) {
         Textbook t = textbookRepository.findById(id).orElseThrow(() -> new RuntimeException("教材不存在"));
@@ -92,7 +113,52 @@ public class TextbookService {
     }
 
     public Page<Textbook> findByStatus(Textbook.TextbookStatus status, Pageable pageable) {
-        return textbookRepository.findByStatus(status, pageable);
+        return status == null ? textbookRepository.findAll(pageable) : textbookRepository.findByStatus(status, pageable);
+    }
+
+    @Transactional
+    public Textbook updateBySeller(Long id, User seller, BigDecimal price, Integer quantity, String description) {
+        Textbook t = textbookRepository.findById(id).orElseThrow(() -> new RuntimeException("教材不存在"));
+        if (!t.getSeller().getId().equals(seller.getId())) {
+            throw new RuntimeException("无权限操作该教材");
+        }
+        if (price != null) {
+            if (price.compareTo(BigDecimal.ZERO) <= 0) {
+                throw new RuntimeException("价格必须大于 0");
+            }
+            t.setPrice(price);
+        }
+        if (quantity != null) {
+            if (quantity < 0) {
+                throw new RuntimeException("库存不能小于 0");
+            }
+            t.setQuantity(quantity);
+            if (quantity == 0 && t.getStatus() == Textbook.TextbookStatus.APPROVED) {
+                t.setStatus(Textbook.TextbookStatus.SOLD_OUT);
+            }
+        }
+        if (description != null) {
+            t.setDescription(description);
+        }
+        t.setUpdateTime(java.time.LocalDateTime.now());
+        return textbookRepository.save(t);
+    }
+
+    @Transactional
+    public Textbook changeStatusBySeller(Long id, User seller, Textbook.TextbookStatus status) {
+        Textbook t = textbookRepository.findById(id).orElseThrow(() -> new RuntimeException("教材不存在"));
+        if (!t.getSeller().getId().equals(seller.getId())) {
+            throw new RuntimeException("无权限操作该教材");
+        }
+        if (status != Textbook.TextbookStatus.APPROVED && status != Textbook.TextbookStatus.SOLD_OUT) {
+            throw new RuntimeException("仅支持上架或下架操作");
+        }
+        if (status == Textbook.TextbookStatus.APPROVED && (t.getQuantity() == null || t.getQuantity() <= 0)) {
+            throw new RuntimeException("库存为 0，无法上架");
+        }
+        t.setStatus(status);
+        t.setUpdateTime(java.time.LocalDateTime.now());
+        return textbookRepository.save(t);
     }
 
     public record TextbookDto(String name, String author, String publisher, String isbn, String category,

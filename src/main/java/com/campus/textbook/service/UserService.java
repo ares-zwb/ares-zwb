@@ -4,9 +4,14 @@ import com.campus.textbook.entity.User;
 import com.campus.textbook.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import jakarta.persistence.criteria.Predicate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class UserService {
@@ -83,5 +88,37 @@ public class UserService {
 
     public Page<User> findByRoleAndAuditStatus(User.UserRole role, User.AuditStatus status, Pageable pageable) {
         return userRepository.findByRoleAndAuditStatus(role, status, pageable);
+    }
+
+    @Transactional
+    public User setEnabled(Long userId, boolean enabled) {
+        User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("用户不存在"));
+        user.setEnabled(enabled);
+        user.setUpdateTime(java.time.LocalDateTime.now());
+        return userRepository.save(user);
+    }
+
+    public Page<User> searchUsers(User.UserRole role, User.AuditStatus auditStatus, String keyword, Pageable pageable) {
+        Specification<User> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            if (role != null) {
+                predicates.add(cb.equal(root.get("role"), role));
+            }
+            if (auditStatus != null) {
+                predicates.add(cb.equal(root.get("auditStatus"), auditStatus));
+            }
+            if (keyword != null && !keyword.trim().isEmpty()) {
+                String pattern = "%" + keyword.trim().toLowerCase() + "%";
+                predicates.add(cb.or(
+                        cb.like(cb.lower(root.get("username")), pattern),
+                        cb.like(cb.lower(root.get("realName")), pattern),
+                        cb.like(cb.lower(root.get("phone")), pattern),
+                        cb.like(cb.lower(root.get("email")), pattern),
+                        cb.like(cb.lower(root.get("studentNo")), pattern)
+                ));
+            }
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+        return userRepository.findAll(spec, pageable);
     }
 }

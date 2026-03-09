@@ -1,25 +1,37 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::content})}">
-<head><meta charset="UTF-8"/><title>日志管理 - 高校教材交易平台</title></head>
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout-modern :: layout(~{::content})}">
+<head>
+    <meta charset="UTF-8"/>
+    <title>日志管理 - 高校教材交易平台</title>
+</head>
 <body>
 <div th:fragment="content">
-    <h4>日志管理</h4>
-    <table class="table table-sm">
-        <thead><tr><th>ID</th><th>用户</th><th>操作</th><th>模块</th><th>描述</th><th>IP</th><th>时间</th></tr></thead>
-        <tbody>
-        <tr th:each="l : ${logs.content}">
-            <td th:text="${l.id}">-</td>
-            <td th:text="${l.user != null ? l.user.username : '-'}">-</td>
-            <td th:text="${l.action}">-</td>
-            <td th:text="${l.module}">-</td>
-            <td th:text="${l.description}">-</td>
-            <td th:text="${l.ipAddress}">-</td>
-            <td th:text="${#temporals.format(l.createTime, 'yyyy-MM-dd HH:mm:ss')}">-</td>
-        </tr>
-        </tbody>
-    </table>
-    <nav th:if="${logs.totalPages > 1}">
-        <ul class="pagination">
+    <section class="page-header">
+        <div>
+            <h2>系统日志</h2>
+            <p>查看平台操作记录、模块来源和访问 IP。</p>
+        </div>
+    </section>
+
+    <div class="table-responsive mt-4">
+        <table class="table table-sm align-middle">
+            <thead><tr><th>ID</th><th>用户</th><th>操作</th><th>模块</th><th>描述</th><th>IP</th><th>时间</th></tr></thead>
+            <tbody>
+            <tr th:each="l : ${logs.content}">
+                <td th:text="${l.id}">-</td>
+                <td th:text="${l.user != null ? l.user.username : '-'}">-</td>
+                <td th:text="${l.action}">-</td>
+                <td th:text="${l.module}">-</td>
+                <td th:text="${l.description}">-</td>
+                <td th:text="${l.ipAddress}">-</td>
+                <td th:text="${#temporals.format(l.createTime, 'yyyy-MM-dd HH:mm:ss')}">-</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav th:if="${logs.totalPages > 1}" class="mt-4">
+        <ul class="pagination justify-content-center">
             <li class="page-item" th:classappend="${!logs.first} ? '' : 'disabled'"><a class="page-link" th:href="@{/admin/logs(page=${logs.number - 1})}">上一页</a></li>
             <li class="page-item" th:classappend="${!logs.last} ? '' : 'disabled'"><a class="page-link" th:href="@{/admin/logs(page=${logs.number + 1})}">下一页</a></li>
         </ul>

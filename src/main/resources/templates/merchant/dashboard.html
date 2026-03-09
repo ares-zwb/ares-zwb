@@ -1,20 +1,65 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::content})}">
-<head><meta charset="UTF-8"/><title>商家中心 - 高校教材交易平台</title></head>
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout-modern :: layout(~{::content})}">
+<head>
+    <meta charset="UTF-8"/>
+    <title>商家中心 - 高校教材交易平台</title>
+</head>
 <body>
 <div th:fragment="content">
-    <h4>商家工作台</h4>
-    <div class="row mt-4">
-        <div class="col-md-3"><div class="card"><div class="card-body"><h6>在售教材</h6><p class="mb-0" th:text="${onSaleCount}">0</p></div></div></div>
-        <div class="col-md-3"><div class="card"><div class="card-body"><h6>订单数量</h6><p class="mb-0" th:text="${orderCount}">0</p></div></div></div>
-        <div class="col-md-3"><div class="card"><div class="card-body"><h6>累计收入</h6><p class="mb-0 text-success" th:text="'¥' + ${revenue}">0</p></div></div></div>
+    <section class="page-header">
+        <div>
+            <h2>商家运营看板</h2>
+            <p>集中查看库存、订单与收入概览，快速进入常用操作。</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="/merchant/textbook/batch" class="btn btn-light">批量上架</a>
+            <a href="/merchant/store" class="btn btn-outline-light">店铺设置</a>
+        </div>
+    </section>
+
+    <div class="stats-grid mt-4">
+        <div class="stats-card">
+            <div class="icon"><i class="bi bi-journal-text"></i></div>
+            <div class="label">在售教材</div>
+            <p class="value" th:text="${onSaleCount}">0</p>
+        </div>
+        <div class="stats-card">
+            <div class="icon"><i class="bi bi-bag-check"></i></div>
+            <div class="label">订单数量</div>
+            <p class="value" th:text="${orderCount}">0</p>
+        </div>
+        <div class="stats-card">
+            <div class="icon"><i class="bi bi-cash-stack"></i></div>
+            <div class="label">累计收入</div>
+            <p class="value" th:text="'¥' + ${revenue}">¥0</p>
+        </div>
     </div>
-    <div class="mt-4">
-        <a href="/merchant/store" class="btn btn-outline-primary">店铺管理</a>
-        <a href="/merchant/textbook/list" class="btn btn-outline-primary">教材管理</a>
-        <a href="/merchant/textbook/batch" class="btn btn-primary">批量发布教材</a>
-        <a href="/merchant/orders" class="btn btn-outline-primary">订单处理</a>
-        <a href="/merchant/finance" class="btn btn-outline-primary">财务中心</a>
+
+    <div class="row g-4 mt-1">
+        <div class="col-md-6 col-xl-4">
+            <div class="panel-card h-100">
+                <h5>店铺资料</h5>
+                <p class="text-muted">维护店铺名称、描述、地址和联系方式。</p>
+                <a href="/merchant/store" class="btn btn-outline-primary">进入店铺设置</a>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-4">
+            <div class="panel-card h-100">
+                <h5>教材管理</h5>
+                <p class="text-muted">维护教材价格、库存与上下架状态。</p>
+                <a href="/merchant/textbook/list" class="btn btn-outline-primary">查看教材列表</a>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-4">
+            <div class="panel-card h-100">
+                <h5>订单与财务</h5>
+                <p class="text-muted">处理订单履约并查看近期收入表现。</p>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="/merchant/orders" class="btn btn-outline-primary">订单处理</a>
+                    <a href="/merchant/finance" class="btn btn-outline-primary">财务中心</a>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 </body>

@@ -1,14 +1,23 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::content})}">
-<head><meta charset="UTF-8"/><title>数据统计 - 高校教材交易平台</title></head>
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout-modern :: layout(~{::content})}">
+<head>
+    <meta charset="UTF-8"/>
+    <title>数据统计 - 高校教材交易平台</title>
+</head>
 <body>
 <div th:fragment="content">
-    <h4>交易数据统计</h4>
-    <div class="row mt-4">
-        <div class="col-md-3"><div class="card"><div class="card-body"><h6>用户总数</h6><p class="mb-0" th:text="${userCount}">0</p></div></div></div>
-        <div class="col-md-3"><div class="card"><div class="card-body"><h6>教材总数</h6><p class="mb-0" th:text="${textbookCount}">0</p></div></div></div>
-        <div class="col-md-3"><div class="card"><div class="card-body"><h6>订单总数</h6><p class="mb-0" th:text="${orderCount}">0</p></div></div></div>
-        <div class="col-md-3"><div class="card"><div class="card-body"><h6>30日交易额</h6><p class="mb-0 text-success" th:text="'¥' + ${totalRevenue}">0</p></div></div></div>
+    <section class="page-header">
+        <div>
+            <h2>数据统计</h2>
+            <p>快速查看平台用户、教材、订单规模与近期交易额。</p>
+        </div>
+    </section>
+
+    <div class="stats-grid mt-4">
+        <div class="stats-card"><div class="icon"><i class="bi bi-people"></i></div><div class="label">用户总数</div><p class="value" th:text="${userCount}">0</p></div>
+        <div class="stats-card"><div class="icon"><i class="bi bi-book"></i></div><div class="label">教材总数</div><p class="value" th:text="${textbookCount}">0</p></div>
+        <div class="stats-card"><div class="icon"><i class="bi bi-receipt"></i></div><div class="label">订单总数</div><p class="value" th:text="${orderCount}">0</p></div>
+        <div class="stats-card"><div class="icon"><i class="bi bi-currency-yen"></i></div><div class="label">近 30 日交易额</div><p class="value" th:text="'¥' + ${totalRevenue}">¥0</p></div>
     </div>
 </div>
 </body>

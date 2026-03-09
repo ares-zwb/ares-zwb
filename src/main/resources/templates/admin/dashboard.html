@@ -1,20 +1,66 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::content})}">
-<head><meta charset="UTF-8"/><title>管理后台 - 高校教材交易平台</title></head>
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout-modern :: layout(~{::content})}">
+<head>
+    <meta charset="UTF-8"/>
+    <title>管理后台 - 高校教材交易平台</title>
+</head>
 <body>
 <div th:fragment="content">
-    <h4>管理后台</h4>
-    <div class="row mt-4">
-        <div class="col-md-4"><div class="card"><div class="card-body"><h6>用户总数</h6><p class="mb-0" th:text="${userCount}">0</p></div></div></div>
-        <div class="col-md-4"><div class="card"><div class="card-body"><h6>教材总数</h6><p class="mb-0" th:text="${textbookCount}">0</p></div></div></div>
-        <div class="col-md-4"><div class="card"><div class="card-body"><h6>订单总数</h6><p class="mb-0" th:text="${orderCount}">0</p></div></div></div>
+    <section class="page-header">
+        <div>
+            <h2>管理后台总览</h2>
+            <p>统一查看用户、教材和订单规模，并快速进入审核与运营模块。</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="/admin/users" class="btn btn-light">用户管理</a>
+            <a href="/admin/textbooks" class="btn btn-outline-light">教材审核</a>
+        </div>
+    </section>
+
+    <div class="stats-grid mt-4">
+        <div class="stats-card">
+            <div class="icon"><i class="bi bi-people"></i></div>
+            <div class="label">用户总数</div>
+            <p class="value" th:text="${userCount}">0</p>
+        </div>
+        <div class="stats-card">
+            <div class="icon"><i class="bi bi-book"></i></div>
+            <div class="label">教材总数</div>
+            <p class="value" th:text="${textbookCount}">0</p>
+        </div>
+        <div class="stats-card">
+            <div class="icon"><i class="bi bi-receipt"></i></div>
+            <div class="label">订单总数</div>
+            <p class="value" th:text="${orderCount}">0</p>
+        </div>
     </div>
-    <div class="mt-4">
-        <a href="/admin/users" class="btn btn-outline-primary">用户管理</a>
-        <a href="/admin/textbooks" class="btn btn-outline-primary">教材审核</a>
-        <a href="/admin/announcements" class="btn btn-outline-primary">公告管理</a>
-        <a href="/admin/statistics" class="btn btn-outline-primary">数据统计</a>
-        <a href="/admin/logs" class="btn btn-outline-primary">日志管理</a>
+
+    <div class="row g-4 mt-1">
+        <div class="col-md-6 col-xl-4">
+            <div class="panel-card h-100">
+                <h5>用户审核与状态控制</h5>
+                <p class="text-muted">查看注册信息、处理审核结果并启停账号。</p>
+                <a href="/admin/users" class="btn btn-outline-primary">进入用户管理</a>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-4">
+            <div class="panel-card h-100">
+                <h5>教材审核</h5>
+                <p class="text-muted">统一处理教材上架审核和状态管控。</p>
+                <a href="/admin/textbooks" class="btn btn-outline-primary">进入教材审核</a>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-4">
+            <div class="panel-card h-100">
+                <h5>公告、统计与日志</h5>
+                <p class="text-muted">管理平台公告，查看运营统计和系统日志。</p>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="/admin/announcements" class="btn btn-outline-primary">公告管理</a>
+                    <a href="/admin/statistics" class="btn btn-outline-primary">统计分析</a>
+                    <a href="/admin/logs" class="btn btn-outline-primary">系统日志</a>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 </body>

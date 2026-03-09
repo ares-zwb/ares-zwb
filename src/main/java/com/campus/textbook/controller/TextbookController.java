@@ -25,13 +25,17 @@ public class TextbookController {
         this.userRepository = userRepository;
     }
 
+    private int normalizePage(int page) {
+        return Math.max(page, 0);
+    }
+
     @GetMapping("/list")
     public String list(@RequestParam(required = false) String keyword,
                        @RequestParam(required = false) String category,
                        @RequestParam(defaultValue = "0") int page,
                        Model model) {
         Page<Textbook> result = textbookService.listApproved(keyword, category,
-                PageRequest.of(page, 12));
+                PageRequest.of(normalizePage(page), 12));
         model.addAttribute("textbooks", result);
         model.addAttribute("keyword", keyword);
         model.addAttribute("category", category);

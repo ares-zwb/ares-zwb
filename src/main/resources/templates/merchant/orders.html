@@ -1,44 +1,59 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::content})}">
-<head><meta charset="UTF-8"/><title>订单处理 - 高校教材交易平台</title></head>
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout-modern :: layout(~{::content})}">
+<head>
+    <meta charset="UTF-8"/>
+    <title>订单处理 - 高校教材交易平台</title>
+</head>
 <body>
 <div th:fragment="content">
-    <h4>订单处理</h4>
-    <p>
+    <section class="page-header">
+        <div>
+            <h2>订单处理</h2>
+            <p>按状态处理商家端订单，完成发货和完结操作。</p>
+        </div>
+    </section>
+
+    <div class="d-flex flex-wrap gap-2 mt-4 mb-3">
         <a th:href="@{/merchant/orders}" class="btn btn-sm" th:classappend="${statusFilter == null} ? 'btn-primary' : 'btn-outline-secondary'">全部</a>
-        <a th:href="@{/merchant/orders(status='PAID')}" class="btn btn-sm" th:classappend="${statusFilter == 'PAID'} ? 'btn-primary' : 'btn-outline-secondary'">已付款</a>
+        <a th:href="@{/merchant/orders(status='PAID')}" class="btn btn-sm" th:classappend="${statusFilter == 'PAID'} ? 'btn-primary' : 'btn-outline-secondary'">已支付</a>
         <a th:href="@{/merchant/orders(status='SHIPPED')}" class="btn btn-sm" th:classappend="${statusFilter == 'SHIPPED'} ? 'btn-primary' : 'btn-outline-secondary'">已发货</a>
         <a th:href="@{/merchant/orders(status='COMPLETED')}" class="btn btn-sm" th:classappend="${statusFilter == 'COMPLETED'} ? 'btn-primary' : 'btn-outline-secondary'">已完成</a>
-    </p>
-    <table class="table">
-        <thead><tr><th>订单号</th><th>买家</th><th>金额</th><th>状态</th><th>时间</th><th>操作</th></tr></thead>
-        <tbody>
-        <tr th:each="o : ${orders.content}">
-            <td th:text="${o.orderNo}">-</td>
-            <td th:text="${o.buyer.realName} ?: ${o.buyer.username}">-</td>
-            <td th:text="'¥' + ${o.totalAmount}">-</td>
-            <td>
-                <span th:if="${o.status.name() == 'PENDING'}" class="badge bg-warning">待付款</span>
-                <span th:if="${o.status.name() == 'PAID'}" class="badge bg-info">已付款</span>
-                <span th:if="${o.status.name() == 'SHIPPED'}" class="badge bg-primary">已发货</span>
-                <span th:if="${o.status.name() == 'COMPLETED'}" class="badge bg-success">已完成</span>
-            </td>
-            <td th:text="${#temporals.format(o.createTime, 'yyyy-MM-dd HH:mm')}">-</td>
-            <td>
-                <form th:if="${o.status.name() == 'PAID'}" th:action="@{/merchant/order/{id}/ship(id=${o.id}, status=${statusFilter}, page=${orders.number})}" method="post" class="d-inline">
-                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                    <button type="submit" class="btn btn-sm btn-outline-primary">发货</button>
-                </form>
-                <form th:if="${o.status.name() == 'PAID' or o.status.name() == 'SHIPPED'}" th:action="@{/merchant/order/{id}/complete(id=${o.id}, status=${statusFilter}, page=${orders.number})}" method="post" class="d-inline">
-                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                    <button type="submit" class="btn btn-sm btn-success">确认完成</button>
-                </form>
-            </td>
-        </tr>
-        </tbody>
-    </table>
-    <nav th:if="${orders.totalPages > 1}">
-        <ul class="pagination">
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>订单号</th><th>买家</th><th>金额</th><th>状态</th><th>时间</th><th>操作</th></tr></thead>
+            <tbody>
+            <tr th:each="o : ${orders.content}">
+                <td th:text="${o.orderNo}">-</td>
+                <td th:text="${o.buyer.realName} ?: ${o.buyer.username}">-</td>
+                <td th:text="'¥' + ${o.totalAmount}">-</td>
+                <td>
+                    <span th:if="${o.status.name() == 'PENDING'}" class="badge bg-warning text-dark">待支付</span>
+                    <span th:if="${o.status.name() == 'PAID'}" class="badge bg-info text-dark">已支付</span>
+                    <span th:if="${o.status.name() == 'SHIPPED'}" class="badge bg-primary">已发货</span>
+                    <span th:if="${o.status.name() == 'COMPLETED'}" class="badge bg-success">已完成</span>
+                </td>
+                <td th:text="${#temporals.format(o.createTime, 'yyyy-MM-dd HH:mm')}">-</td>
+                <td>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <form th:if="${o.status.name() == 'PAID'}" th:action="@{/merchant/order/{id}/ship(id=${o.id}, status=${statusFilter}, page=${orders.number})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <button type="submit" class="btn btn-sm btn-outline-primary">标记发货</button>
+                        </form>
+                        <form th:if="${o.status.name() == 'PAID' or o.status.name() == 'SHIPPED'}" th:action="@{/merchant/order/{id}/complete(id=${o.id}, status=${statusFilter}, page=${orders.number})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <button type="submit" class="btn btn-sm btn-success">完成订单</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav th:if="${orders.totalPages > 1}" class="mt-4">
+        <ul class="pagination justify-content-center">
             <li class="page-item" th:classappend="${!orders.first} ? '' : 'disabled'"><a class="page-link" th:href="@{/merchant/orders(status=${statusFilter}, page=${orders.number - 1})}">上一页</a></li>
             <li class="page-item" th:classappend="${!orders.last} ? '' : 'disabled'"><a class="page-link" th:href="@{/merchant/orders(status=${statusFilter}, page=${orders.number + 1})}">下一页</a></li>
         </ul>

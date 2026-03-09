@@ -5,7 +5,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 消息实体 - 支持买家与卖家在线沟通
+ * 娑堟伅瀹炰綋 - 鏀寔涔板涓庡崠瀹跺湪绾挎矡閫?
  */
 @Data
 @Entity
@@ -31,12 +31,13 @@ public class Message {
     @Column(nullable = false, length = 2000)
     private String content;
 
-    /** 关联教材（咨询某本教材时） */
+    /** 鍏宠仈鏁欐潗锛堝挩璇㈡煇鏈暀鏉愭椂锛?*/
     @ManyToOne
     @JoinColumn(name = "related_textbook_id")
     private Textbook relatedTextbook;
 
-    /** 是否已读 */
+    /** 鏄惁宸茶 */
+    @Column(name = "is_read")
     private Boolean read = false;
 
     @Column(nullable = false)

@@ -36,6 +36,10 @@ public class StudentController {
         this.announcementService = announcementService;
     }
 
+    private int normalizePage(int page) {
+        return Math.max(page, 0);
+    }
+
     private User getCurrentUser() {
         User u = SecurityUtils.getCurrentUser(userRepository);
         if (u == null) throw new RuntimeException("请先登录");
@@ -72,7 +76,7 @@ public class StudentController {
     @GetMapping("/textbook/my")
     public String myTextbooks(@RequestParam(defaultValue = "0") int page, Model model) {
         User user = getCurrentUser();
-        Page<Textbook> list = textbookService.findBySeller(user, null, PageRequest.of(page, 10));
+        Page<Textbook> list = textbookService.findBySeller(user, null, PageRequest.of(normalizePage(page), 10));
         model.addAttribute("textbooks", list);
         return "student/my-textbooks";
     }
@@ -103,12 +107,13 @@ public class StudentController {
         try {
             if (status != null && !status.isEmpty()) st = Order.OrderStatus.valueOf(status);
         } catch (IllegalArgumentException ignored) {}
-        Page<Order> list = "sell".equals(type)
-                ? orderService.findBySeller(user, st, PageRequest.of(page, 10))
-                : orderService.findByBuyer(user, st, PageRequest.of(page, 10));
+        String normalizedType = "sell".equals(type) ? "sell" : "buy";
+        Page<Order> list = "sell".equals(normalizedType)
+                ? orderService.findBySeller(user, st, PageRequest.of(normalizePage(page), 10))
+                : orderService.findByBuyer(user, st, PageRequest.of(normalizePage(page), 10));
         model.addAttribute("orders", list);
         model.addAttribute("statusFilter", status);
-        model.addAttribute("orderType", type);
+        model.addAttribute("orderType", normalizedType);
         return "student/orders";
     }
 
@@ -117,6 +122,10 @@ public class StudentController {
                               @RequestParam String address, @RequestParam String contactPhone,
                               @RequestParam(required = false) String remark, RedirectAttributes ra) {
         User buyer = getCurrentUser();
+        if (quantity == null || quantity <= 0) {
+            ra.addFlashAttribute("error", "购买数量必须大于 0");
+            return "redirect:/textbook/detail/" + textbookId;
+        }
         Textbook t = textbookService.getById(textbookId);
         if (t == null) {
             ra.addFlashAttribute("error", "教材不存在");
@@ -191,8 +200,9 @@ public class StudentController {
                 model.addAttribute("otherUser", other);
             }
         }
-        Page<Message> list = messageService.getMyMessages(user, PageRequest.of(page, 20));
+        Page<Message> list = messageService.getMyMessages(user, PageRequest.of(normalizePage(page), 20));
         model.addAttribute("messages", list);
+        model.addAttribute("withUser", withUser);
         model.addAttribute("unreadCount", messageService.countUnread(user));
         model.addAttribute("user", user);
         return "student/messages";
@@ -202,6 +212,7 @@ public class StudentController {
     public String sendMessage(@RequestParam Long receiverId, @RequestParam String content,
                               @RequestParam(required = false) Long textbookId, RedirectAttributes ra) {
         User sender = getCurrentUser();
+        String normalizedContent = content == null ? "" : content.trim();
         User receiver = userService.getById(receiverId);
         if (receiver == null) {
             ra.addFlashAttribute("error", "接收者不存在");
@@ -211,15 +222,19 @@ public class StudentController {
             ra.addFlashAttribute("error", "不能给自己发消息");
             return "redirect:/student/messages";
         }
+        if (normalizedContent.isEmpty()) {
+            ra.addFlashAttribute("error", "消息内容不能为空");
+            return "redirect:/student/messages?withUser=" + receiverId;
+        }
         Textbook textbook = textbookId != null ? textbookService.getById(textbookId) : null;
-        messageService.send(sender, receiver, content, textbook);
+        messageService.send(sender, receiver, normalizedContent, textbook);
         ra.addFlashAttribute("success", "消息已发送");
         return "redirect:/student/messages?withUser=" + receiverId;
     }
 
     @GetMapping("/announcements")
     public String announcements(@RequestParam(defaultValue = "0") int page, Model model) {
-        model.addAttribute("announcements", announcementService.listPublished(PageRequest.of(page, 10)));
+        model.addAttribute("announcements", announcementService.listPublished(PageRequest.of(normalizePage(page), 10)));
         return "student/announcements";
     }
 }
