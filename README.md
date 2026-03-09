@@ -1,90 +1,51 @@
-# 高校教材交易平台 - 毕业设计
+# 高校教材交易平台
 
-基于 JavaEE（Spring Boot）+ MySQL 的校园教材交易系统，采用 B/S 架构，支持学生、商家、管理员三种角色。
+基于 Spring Boot 3.2 + Spring Security + Spring Data JPA 的校园教材交易系统，支持学生、商家、管理员三类角色。
 
-## 技术栈
+## 主要功能
 
-- **后端**: Spring Boot 3.2、Spring Security、Spring Data JPA
-- **数据库**: MySQL 8.x
-- **前端**: Thymeleaf、Bootstrap 5
+- 学生端：教材发布、教材搜索、下单支付、订单查询、消息沟通、公告查看
+- 商家端：店铺信息、批量发布教材、订单处理、财务统计、消息沟通
+- 管理员端：用户审核、教材审核、公告管理、统计分析、操作日志
 
-## 功能模块
+## 本次优化点
 
-### 学生端
-- **个人中心**: 个人信息维护
-- **教材发布**: 闲置教材发布
-- **教材搜寻**: 精准搜索匹配（书名/作者/ISBN/分类）
-- **消息中心**: 在线沟通、对话视图、联系卖家
-- **订单管理**: 购买/出售订单管理、付款/取消
+- 审核流程真实生效：
+  - 新注册学生/商家默认为 `PENDING`，管理员审核后才可登录
+  - 新发布教材默认为 `PENDING`，管理员审核后才可上架展示
+- 消息会话补全：进入会话时自动将对方发来的未读消息标记为已读
+- 公告服务修复：`listRecentPublished(limit)` 按 `limit` 生效，不再固定 Top10
+- 初始化数据重建：新增更贴近校园场景的教材样例、示例商家店铺、示例公告
+- 配置安全化：数据库连接改为环境变量优先，移除硬编码密码
 
-### 商家端
-- **店铺管理**: 店铺信息管理
-- **教材管理**: 教材批量发布、库存统计
-- **订单处理**: 发货、确认完成
-- **消息中心**: 与买家在线沟通
-- **财务中心**: 收入统计、已完成订单明细
+## 运行
 
-### 管理员端
-- **用户管理**: 全角色身份审核（学生/商家）
-- **教材审核**: 教材信息监管
-- **内容管理**: 系统公告发布、编辑、删除
-- **数据统计**: 交易数据统计
-- **日志管理**: 操作日志（含登录、用户/教材/公告操作）
+1. 配置数据库环境变量（可选）
 
-## 快速开始
+```bash
+set DB_USERNAME=root
+set DB_PASSWORD=your_password
+set DB_URL=jdbc:mysql://localhost:3306/campus_textbook_trading?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true
+```
 
-### 环境要求
-
-- JDK 17+
-- Maven 3.8+
-- MySQL 8.x
-
-### 数据库配置
-
-1. 创建 MySQL 数据库（或使用 `createDatabaseIfNotExist=true` 自动创建）：
-   ```sql
-   CREATE DATABASE campus_textbook_trading CHARACTER SET utf8mb4;
-   ```
-
-2. 修改 `src/main/resources/application.yml` 中的数据库连接，或设置环境变量：
-   ```yaml
-   spring:
-     datasource:
-       username: ${DB_USERNAME:root}
-       password: ${DB_PASSWORD:root}
-   ```
-   可通过环境变量 `DB_USERNAME`、`DB_PASSWORD` 覆盖，未设置时默认为 root。
-
-### 运行项目
+2. 启动项目
 
 ```bash
 mvn spring-boot:run
 ```
 
-访问 http://localhost:8080
+3. 访问
 
-### 默认账号
+- 首页：http://localhost:8080
 
-- **管理员**: admin / admin123（首次启动自动创建）
+## 默认账号（首次初始化）
 
-## 使用流程
+- 管理员：`admin / admin123`
+- 商家示例：`merchant_demo / demo123`
+- 学生示例：`student_demo / demo123`
 
-1. **学生**: 注册 → 等待管理员审核 → 审核通过后发布教材/搜索购买
-2. **商家**: 注册 → 等待管理员审核 → 审核通过后创建店铺、批量发布教材
-3. **管理员**: 使用 admin 登录 → 审核用户与教材 → 发布公告 → 查看统计与日志
+## 测试
 
-## 项目结构
-
+```bash
+mvn test
 ```
-src/main/java/com/campus/textbook/
-├── config/          # 配置类
-├── controller/      # 控制器
-├── entity/          # 实体类
-├── repository/      # 数据访问层
-├── security/        # 安全配置
-├── service/         # 业务逻辑层
-└── util/            # 工具类
-```
-
-
-

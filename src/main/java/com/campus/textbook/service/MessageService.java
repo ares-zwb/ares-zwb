@@ -34,22 +34,13 @@ public class MessageService {
         return messageRepository.findByUser(user, pageable);
     }
 
-    public Page<Message> getConversation(User user1, User user2, Pageable pageable) {
-        return messageRepository.findConversation(user1, user2, pageable);
-    }
-
     public List<Message> getConversationList(User user1, User user2) {
         return messageRepository.findConversationList(user1, user2);
     }
 
     @Transactional
-    public void markAsRead(Long messageId, User receiver) {
-        messageRepository.findById(messageId).ifPresent(m -> {
-            if (m.getReceiver().getId().equals(receiver.getId())) {
-                m.setRead(true);
-                messageRepository.save(m);
-            }
-        });
+    public int markConversationAsRead(User receiver, User sender) {
+        return messageRepository.markConversationAsRead(receiver, sender);
     }
 
     public long countUnread(User receiver) {

@@ -41,8 +41,8 @@ public class UserService {
         user.setEmail(email);
         user.setStudentNo(studentNo);
         user.setEnabled(true);
-        // 学生、商家注册后直接视为已审核通过
-        user.setAuditStatus(User.AuditStatus.APPROVED);
+        // 学生、商家注册后进入待审核状态
+        user.setAuditStatus(User.AuditStatus.PENDING);
         return userRepository.save(user);
     }
 

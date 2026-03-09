@@ -285,6 +285,7 @@ public class MerchantController {
         if (withUser != null) {
             User other = userService.getById(withUser);
             if (other != null && !other.getId().equals(user.getId())) {
+                messageService.markConversationAsRead(user, other);
                 model.addAttribute("conversation", messageService.getConversationList(user, other));
                 model.addAttribute("otherUser", other);
             }

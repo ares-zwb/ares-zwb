@@ -66,7 +66,7 @@ public class Textbook {
     /** 审核状态 */
     @Enumerated(EnumType.STRING)
     @Column(length = 20)
-    private TextbookStatus status = TextbookStatus.APPROVED;
+    private TextbookStatus status = TextbookStatus.PENDING;
 
     @Column(length = 500)
     private String auditRemark;

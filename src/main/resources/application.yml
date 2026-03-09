@@ -1,24 +1,26 @@
 spring:
+  config:
+    import: optional:file:./application-local.yml,optional:classpath:application-local.yml
+
   application:
-    name: 高校教材交易平台
+    name: campus-textbook-trading
 
   datasource:
-    url: jdbc:mysql://localhost:3306/campus_textbook_trading?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true
-    username: root
-    password: zxcvbnm00
-    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DB_URL:jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:campus_textbook_trading}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: ${DB_DRIVER_CLASS_NAME:com.mysql.cj.jdbc.Driver}
     hikari:
-      maximum-pool-size: 10
-      minimum-idle: 5
+      maximum-pool-size: ${DB_HIKARI_MAXIMUM_POOL_SIZE:10}
+      minimum-idle: ${DB_HIKARI_MINIMUM_IDLE:5}
 
   jpa:
     hibernate:
-      ddl-auto: update
-    show-sql: true
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    show-sql: ${JPA_SHOW_SQL:false}
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.MySQLDialect
-        format_sql: true
+        format_sql: ${JPA_FORMAT_SQL:true}
     open-in-view: false
 
   thymeleaf:
@@ -28,11 +30,14 @@ spring:
     encoding: UTF-8
 
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
   servlet:
-    context-path: /
+    context-path: ${SERVER_CONTEXT_PATH:/}
 
 logging:
   level:
-    com.campus: DEBUG
-    org.hibernate.SQL: DEBUG
+    com.campus: ${APP_LOG_LEVEL:INFO}
+
+app:
+  seed:
+    enabled: ${APP_SEED_ENABLED:false}

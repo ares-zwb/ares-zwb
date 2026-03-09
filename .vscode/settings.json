@@ -1,3 +1,4 @@
 {
-    "livePreview.defaultPreviewPath": "/src/main/resources/templates/student/my-textbooks.html"
+    "livePreview.defaultPreviewPath": "/src/main/resources/templates/student/my-textbooks.html",
+    "java.compile.nullAnalysis.mode": "automatic"
 }

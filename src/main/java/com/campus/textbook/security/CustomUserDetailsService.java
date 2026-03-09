@@ -24,11 +24,17 @@ public class CustomUserDetailsService implements UserDetailsService {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("用户不存在: " + username));
 
-        if (!user.getEnabled()) {
+        if (!Boolean.TRUE.equals(user.getEnabled())) {
             throw new UsernameNotFoundException("账号已被禁用");
         }
-        if (user.getRole() != User.UserRole.ADMIN && user.getAuditStatus() == User.AuditStatus.REJECTED) {
-            throw new UsernameNotFoundException("账号审核未通过");
+
+        if (user.getRole() != User.UserRole.ADMIN) {
+            if (user.getAuditStatus() == User.AuditStatus.PENDING) {
+                throw new UsernameNotFoundException("账号正在审核中，请等待管理员审核");
+            }
+            if (user.getAuditStatus() == User.AuditStatus.REJECTED) {
+                throw new UsernameNotFoundException("账号审核未通过，请联系管理员");
+            }
         }
 
         return new org.springframework.security.core.userdetails.User(

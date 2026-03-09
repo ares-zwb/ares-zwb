@@ -11,5 +11,5 @@ public interface AnnouncementRepository extends JpaRepository<Announcement, Long
 
     Page<Announcement> findByStatus(Announcement.AnnouncementStatus status, Pageable pageable);
 
-    List<Announcement> findTop10ByStatusOrderByTopDescCreateTimeDesc(Announcement.AnnouncementStatus status);
+    List<Announcement> findByStatusOrderByTopDescCreateTimeDesc(Announcement.AnnouncementStatus status, Pageable pageable);
 }

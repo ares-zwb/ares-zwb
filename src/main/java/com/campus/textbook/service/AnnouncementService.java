@@ -29,7 +29,9 @@ public class AnnouncementService {
     }
 
     public List<Announcement> listRecentPublished(int limit) {
-        return announcementRepository.findTop10ByStatusOrderByTopDescCreateTimeDesc(Announcement.AnnouncementStatus.PUBLISHED);
+        int size = Math.max(1, Math.min(limit, 20));
+        return announcementRepository.findByStatusOrderByTopDescCreateTimeDesc(
+                Announcement.AnnouncementStatus.PUBLISHED, PageRequest.of(0, size));
     }
 
     @Transactional

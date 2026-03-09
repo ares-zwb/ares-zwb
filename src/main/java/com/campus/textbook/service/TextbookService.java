@@ -4,14 +4,15 @@ import com.campus.textbook.entity.Store;
 import com.campus.textbook.entity.Textbook;
 import com.campus.textbook.entity.User;
 import com.campus.textbook.repository.TextbookRepository;
+import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import jakarta.persistence.criteria.Predicate;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -59,8 +60,7 @@ public class TextbookService {
         t.setCoverImage(coverImage);
         t.setSeller(seller);
         t.setStore(store);
-        // 发布后直接视为已上架
-        t.setStatus(Textbook.TextbookStatus.APPROVED);
+        t.setStatus(Textbook.TextbookStatus.PENDING);
         return textbookRepository.save(t);
     }
 
@@ -108,7 +108,7 @@ public class TextbookService {
         Textbook t = textbookRepository.findById(id).orElseThrow(() -> new RuntimeException("教材不存在"));
         t.setStatus(status);
         t.setAuditRemark(remark);
-        t.setUpdateTime(java.time.LocalDateTime.now());
+        t.setUpdateTime(LocalDateTime.now());
         return textbookRepository.save(t);
     }
 
@@ -140,7 +140,7 @@ public class TextbookService {
         if (description != null) {
             t.setDescription(description);
         }
-        t.setUpdateTime(java.time.LocalDateTime.now());
+        t.setUpdateTime(LocalDateTime.now());
         return textbookRepository.save(t);
     }
 
@@ -150,6 +150,9 @@ public class TextbookService {
         if (!t.getSeller().getId().equals(seller.getId())) {
             throw new RuntimeException("无权限操作该教材");
         }
+        if (t.getStatus() == Textbook.TextbookStatus.PENDING || t.getStatus() == Textbook.TextbookStatus.REJECTED) {
+            throw new RuntimeException("当前教材未审核通过，无法执行上架或下架操作");
+        }
         if (status != Textbook.TextbookStatus.APPROVED && status != Textbook.TextbookStatus.SOLD_OUT) {
             throw new RuntimeException("仅支持上架或下架操作");
         }
@@ -157,10 +160,11 @@ public class TextbookService {
             throw new RuntimeException("库存为 0，无法上架");
         }
         t.setStatus(status);
-        t.setUpdateTime(java.time.LocalDateTime.now());
+        t.setUpdateTime(LocalDateTime.now());
         return textbookRepository.save(t);
     }
 
     public record TextbookDto(String name, String author, String publisher, String isbn, String category,
-                              String condition, java.math.BigDecimal price, Integer quantity, String description, String coverImage) {}
+                              String condition, BigDecimal price, Integer quantity, String description, String coverImage) {
+    }
 }
