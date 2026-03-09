@@ -231,7 +231,6 @@ public class StudentController {
         }
         Textbook textbook = textbookId != null ? textbookService.getById(textbookId) : null;
         messageService.send(sender, receiver, normalizedContent, textbook);
-        ra.addFlashAttribute("success", "消息已发送");
         return "redirect:/student/messages?withUser=" + receiverId;
     }
 

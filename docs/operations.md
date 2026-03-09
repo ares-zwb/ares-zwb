@@ -31,7 +31,7 @@ Spring 数据源配置位于：
 
 ### 3.1 用本地覆盖文件启动
 
-先编辑 `application-local.yml`，再执行：
+`application-local.yml` 只建议保留非敏感本地覆盖项；数据库账号密码仍优先通过环境变量传入。确认本地覆盖无误后执行：
 
 ```powershell
 mvn spring-boot:run

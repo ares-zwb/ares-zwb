@@ -9,35 +9,17 @@
     <section class="page-header">
         <div>
             <h2>商家消息中心 <span th:if="${unreadCount > 0}" class="badge bg-danger ms-2" th:text="${unreadCount}"></span></h2>
-            <p>把学生咨询、最近消息流和当前聊天窗口整合到同一页，响应会更快。</p>
+            <p>集中查看学生咨询并继续回复。</p>
         </div>
     </section>
 
     <div class="message-shell mt-4">
-        <div class="message-overview">
-            <div class="message-stat">
-                <div class="label">未读咨询</div>
-                <strong th:text="${unreadCount}">0</strong>
-                <p>优先处理等待回复的学生消息。</p>
-            </div>
-            <div class="message-stat">
-                <div class="label">当前视图</div>
-                <strong th:text="${conversation != null} ? '当前会话' : '消息总览'">消息总览</strong>
-                <p th:text="${conversation != null} ? '正在查看完整沟通记录，可直接回复。' : '左侧按最近消息展示学生沟通流。'">左侧按最近消息展示学生沟通流。</p>
-            </div>
-            <div class="message-stat">
-                <div class="label">沟通对象</div>
-                <strong th:text="${conversation != null and otherUser != null} ? (${otherUser.realName} ?: ${otherUser.username}) : '全部学生'">全部学生</strong>
-                <p>完整保留最近消息上下文，减少漏回和重复确认。</p>
-            </div>
-        </div>
-
         <div class="message-layout">
             <aside class="message-sidebar">
                 <div class="message-sidebar-header">
                     <div>
-                        <h5>最近消息流</h5>
-                        <p>按最近活跃顺序查看学生咨询。</p>
+                        <h5>最近会话</h5>
+                        <p th:text="${unreadCount > 0} ? ('未读 ' + unreadCount + ' 条') : '全部消息'">全部消息</p>
                     </div>
                     <a th:href="@{/merchant/messages}" class="btn btn-sm btn-outline-secondary">刷新</a>
                 </div>
@@ -45,7 +27,7 @@
                     <div class="icon-wrap"><i class="bi bi-chat-square"></i></div>
                     <div>
                         <h5 class="mb-2">还没有学生咨询</h5>
-                        <p class="mb-0">学生发起站内联系后，最近消息流会自动显示在这里。</p>
+                        <p class="mb-0">学生发起联系后，会话会显示在这里。</p>
                     </div>
                 </div>
                 <div th:unless="${#lists.isEmpty(messages.content)}" class="message-stream">
@@ -77,7 +59,7 @@
                         <div class="message-avatar" th:text="${#strings.substring((otherUser.realName ?: otherUser.username), 0, 1)}">U</div>
                         <div>
                             <h5 th:text="${otherUser.realName} ?: ${otherUser.username}">对方用户</h5>
-                            <p>聚焦当前学生咨询，适合快速跟进教材问题和交易细节。</p>
+                            <p>完整会话</p>
                         </div>
                     </div>
                     <a th:href="@{/merchant/messages}" class="btn btn-sm btn-outline-secondary">返回消息流</a>
@@ -99,7 +81,7 @@
                     <form th:action="@{/merchant/message/send}" method="post">
                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                         <input type="hidden" name="receiverId" th:value="${otherUser.id}"/>
-                        <input type="text" name="content" class="form-control" placeholder="输入回复内容，继续和学生沟通..." required/>
+                        <input type="text" name="content" class="form-control" placeholder="输入回复内容..." required/>
                         <button type="submit" class="btn btn-primary">发送回复</button>
                     </form>
                 </div>
@@ -108,7 +90,7 @@
                     <div class="icon-wrap"><i class="bi bi-chat-left-dots"></i></div>
                     <div>
                         <h5 class="mb-2">选择一位学生</h5>
-                        <p class="mb-0">点击左侧最近消息流卡片，即可查看完整会话并继续回复。</p>
+                        <p class="mb-0">从左侧选择一位联系人开始查看聊天记录。</p>
                     </div>
                 </div>
             </section>

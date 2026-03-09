@@ -36,14 +36,14 @@
 - `JPA_FORMAT_SQL`
 - `SERVER_PORT`
 - `SERVER_CONTEXT_PATH`
-- `APP_LOG_LEV`
+- `APP_LOG_LEVEL`
 - `APP_SEED_ENABLED`
 
 ## 运行方式
 
 ### 方式一：直接使用本地覆盖文件
 
-编辑根目录 `application-local.yml`，填入你本机 MySQL 账号密码，然后执行：
+根目录 `application-local.yml` 仅作为本地覆盖文件存在，推荐仍然通过 `DB_USERNAME` / `DB_PASSWORD` 注入凭据，然后执行：
 
 ```powershell
 mvn spring-boot:run
