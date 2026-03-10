@@ -8,130 +8,123 @@
 </head>
 <body>
 <div th:fragment="content">
-    <div class="row g-4">
-        <div class="col-lg-9 mx-auto">
-            <section class="page-header mb-4">
-                <div>
-                    <h2>欢迎回来，<span th:text="${user.realName != null and !#strings.isEmpty(user.realName) ? user.realName : user.username}">同学</span></h2>
-                    <p>快速进入教材管理、订单处理和消息中心。</p>
-                </div>
-                <div class="d-flex gap-2 flex-wrap">
-                    <span class="badge-soft"><i class="bi bi-envelope"></i>未读消息 <span th:text="${unreadCount}">0</span></span>
-                    <span class="badge-soft"><i class="bi bi-megaphone"></i>公告 <span th:text="${#lists.isEmpty(announcements) ? 0 : announcements.size()}">0</span> 条</span>
-                    <a href="/student/dashboard" class="btn btn-light btn-sm">学生中心</a>
-                    <a href="/merchant/dashboard" class="btn btn-outline-light btn-sm">商家中心</a>
-                    <a href="/admin/dashboard" class="btn btn-outline-light btn-sm">后台管理</a>
-                </div>
-            </section>
+    <section class="page-header mb-4">
+        <div>
+            <h2>欢迎回来，<span th:text="${user.realName != null and !#strings.isEmpty(user.realName) ? user.realName : user.username}">同学</span></h2>
+            <p>快速进入教材管理、订单处理和消息中心。</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="/student/messages" class="badge-soft badge-soft-link"><i class="bi bi-envelope"></i>未读消息 <span th:text="${unreadCount}">0</span></a>
+            <a href="/student/announcements" class="badge-soft badge-soft-link"><i class="bi bi-megaphone"></i>公告 <span th:text="${#lists.isEmpty(announcements) ? 0 : announcements.size()}">0</span> 条</a>
+        </div>
+    </section>
 
-            <div class="stats-grid mb-4">
-                <div class="stats-card">
-                    <div class="icon"><i class="bi bi-book-half"></i></div>
-                    <div class="label">我的发布</div>
-                    <p class="value">教材管理</p>
-                </div>
-                <div class="stats-card">
-                    <div class="icon"><i class="bi bi-credit-card"></i></div>
-                    <div class="label">订单状态</div>
-                    <p class="value">实时跟踪</p>
-                </div>
-                <div class="stats-card">
-                    <div class="icon"><i class="bi bi-chat-square-text"></i></div>
-                    <div class="label">站内沟通</div>
-                    <p class="value">即时联系</p>
-                </div>
-            </div>
+    <div class="stats-grid mb-4">
+        <div class="stats-card">
+            <div class="icon"><i class="bi bi-book-half"></i></div>
+            <div class="label">已上架教材</div>
+            <p class="value" th:text="${approvedTextbookCount}">0</p>
+        </div>
+        <div class="stats-card">
+            <div class="icon"><i class="bi bi-credit-card"></i></div>
+            <div class="label">购买订单</div>
+            <p class="value" th:text="${buyOrderCount}">0</p>
+        </div>
+        <div class="stats-card">
+            <div class="icon"><i class="bi bi-bag-check"></i></div>
+            <div class="label">出售订单</div>
+            <p class="value" th:text="${sellOrderCount}">0</p>
+        </div>
+    </div>
 
-            <div class="row g-3">
-                <div class="col-md-3">
-                    <a href="/student/profile" class="quick-action">
-                        <div class="card h-100">
-                            <div class="card-body text-center d-flex flex-column justify-content-center">
-                                <i class="bi bi-person fs-3 text-primary"></i>
-                                <h6 class="mt-3 mb-1">个人信息</h6>
-                                <p class="text-muted small mb-0">查看和修改账号资料</p>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-                <div class="col-md-3">
-                    <a href="/student/textbook/my" class="quick-action">
-                        <div class="card h-100">
-                            <div class="card-body text-center d-flex flex-column justify-content-center">
-                                <i class="bi bi-book fs-3 text-primary"></i>
-                                <h6 class="mt-3 mb-1">我的发布</h6>
-                                <p class="text-muted small mb-0">跟踪教材上架和审核状态</p>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-                <div class="col-md-3">
-                    <a href="/student/orders" class="quick-action">
-                        <div class="card h-100">
-                            <div class="card-body text-center d-flex flex-column justify-content-center">
-                                <i class="bi bi-receipt-cutoff fs-3 text-primary"></i>
-                                <h6 class="mt-3 mb-1">管理订单</h6>
-                                <p class="text-muted small mb-0">查看购买和出售订单进度</p>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-                <div class="col-md-3">
-                    <a href="/student/messages" class="quick-action">
-                        <div class="card h-100">
-                            <div class="card-body text-center d-flex flex-column justify-content-center">
-                                <i class="bi bi-chat-dots fs-3 text-primary"></i>
-                                <h6 class="mt-3 mb-1">消息中心</h6>
-                                <p class="text-muted small mb-0">查看会话并继续沟通</p>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-            </div>
-
-            <div class="row g-3 mt-1">
-                <div class="col-md-6">
-                    <a href="/student/textbook/publish" class="quick-action">
-                        <div class="card h-100">
-                            <div class="card-body text-center d-flex flex-column justify-content-center">
-                                <i class="bi bi-plus-square fs-3 text-primary"></i>
-                                <h6 class="mt-3 mb-1">发布教材</h6>
-                                <p class="text-muted small mb-0">快速上架新的闲置教材</p>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-                <div class="col-md-6">
-                    <a href="/student/announcements" class="quick-action">
-                        <div class="card h-100">
-                            <div class="card-body text-center d-flex flex-column justify-content-center">
-                                <i class="bi bi-megaphone fs-3 text-primary"></i>
-                                <h6 class="mt-3 mb-1">系统公告</h6>
-                                <p class="text-muted small mb-0">查看平台通知与交易提醒</p>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-            </div>
-
-            <div class="card mt-4">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0">最新公告</h5>
-                    <a href="/student/announcements" class="small">查看全部</a>
-                </div>
-                <div class="card-body">
-                    <div th:if="${!#lists.isEmpty(announcements)}" class="d-grid gap-3">
-                        <div class="panel-card d-flex justify-content-between align-items-center flex-wrap gap-2" th:each="a : ${announcements}">
-                            <div>
-                                <div class="fw-semibold" th:text="${a.title}">公告标题</div>
-                                <div class="text-muted small">平台通知与交易提醒</div>
-                            </div>
-                            <span class="text-muted small" th:text="${#temporals.format(a.createTime, 'yyyy-MM-dd')}">日期</span>
-                        </div>
+    <div class="row g-3">
+        <div class="col-md-3">
+            <a href="/student/profile" class="quick-action">
+                <div class="card h-100">
+                    <div class="card-body text-center d-flex flex-column justify-content-center">
+                        <i class="bi bi-person fs-3 text-primary"></i>
+                        <h6 class="mt-3 mb-1">个人信息</h6>
+                        <p class="text-muted small mb-0">查看和修改账号资料</p>
                     </div>
-                    <p th:if="${#lists.isEmpty(announcements)}" class="text-muted mb-0">暂无公告</p>
                 </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="/student/textbook/my" class="quick-action">
+                <div class="card h-100">
+                    <div class="card-body text-center d-flex flex-column justify-content-center">
+                        <i class="bi bi-book fs-3 text-primary"></i>
+                        <h6 class="mt-3 mb-1">我的发布</h6>
+                        <p class="text-muted small mb-0">跟踪教材上架和审核状态</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="/student/orders" class="quick-action">
+                <div class="card h-100">
+                    <div class="card-body text-center d-flex flex-column justify-content-center">
+                        <i class="bi bi-receipt-cutoff fs-3 text-primary"></i>
+                        <h6 class="mt-3 mb-1">管理订单</h6>
+                        <p class="text-muted small mb-0">查看购买和出售订单进度</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="/student/messages" class="quick-action">
+                <div class="card h-100">
+                    <div class="card-body text-center d-flex flex-column justify-content-center">
+                        <i class="bi bi-chat-dots fs-3 text-primary"></i>
+                        <h6 class="mt-3 mb-1">消息中心</h6>
+                        <p class="text-muted small mb-0">查看会话并继续沟通</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3 mt-1">
+        <div class="col-md-6">
+            <a href="/student/textbook/publish" class="quick-action">
+                <div class="card h-100">
+                    <div class="card-body text-center d-flex flex-column justify-content-center">
+                        <i class="bi bi-plus-square fs-3 text-primary"></i>
+                        <h6 class="mt-3 mb-1">发布教材</h6>
+                        <p class="text-muted small mb-0">快速上架新的闲置教材</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-6">
+            <a href="/student/announcements" class="quick-action">
+                <div class="card h-100">
+                    <div class="card-body text-center d-flex flex-column justify-content-center">
+                        <i class="bi bi-megaphone fs-3 text-primary"></i>
+                        <h6 class="mt-3 mb-1">系统公告</h6>
+                        <p class="text-muted small mb-0">查看平台通知与交易提醒</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">最新公告</h5>
+            <a href="/student/announcements" class="small">查看全部</a>
+        </div>
+        <div class="card-body">
+            <div th:if="${!#lists.isEmpty(announcements)}" class="d-grid gap-3">
+                <a href="/student/announcements" class="panel-card d-flex justify-content-between align-items-center flex-wrap gap-2 text-decoration-none text-reset" th:each="a : ${announcements}">
+                    <div>
+                        <div class="fw-semibold" th:text="${a.title}">公告标题</div>
+                        <div class="text-muted small">平台通知与交易提醒</div>
+                    </div>
+                    <span class="text-muted small" th:text="${#temporals.format(a.createTime, 'yyyy-MM-dd')}">日期</span>
+                </a>
             </div>
+            <p th:if="${#lists.isEmpty(announcements)}" class="text-muted mb-0">暂无公告</p>
         </div>
     </div>
 </div>

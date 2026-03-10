@@ -9,12 +9,26 @@
     <section class="page-header">
         <div>
             <h2>我的教材发布</h2>
-            <p>集中查看教材上架、审核和库存状态。</p>
+            <p>集中查看教材上架、审核和库存状态，并管理已上架教材。</p>
         </div>
         <div><a href="/student/textbook/publish" class="btn btn-light">发布教材</a></div>
     </section>
 
-    <div class="table-responsive mt-4">
+    <form class="row g-3 mt-4 mb-3" method="get" th:action="@{/student/textbook/my}">
+        <input type="hidden" name="status" th:value="${statusFilter}"/>
+        <div class="col-md-4"><input type="text" class="form-control" name="keyword" th:value="${keyword}" placeholder="教材名、作者或 ISBN"/></div>
+        <div class="col-auto"><button type="submit" class="btn btn-outline-primary">搜索</button></div>
+    </form>
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a th:href="@{/student/textbook/my(keyword=${keyword})}" class="btn btn-sm" th:classappend="${statusFilter == null} ? 'btn-primary' : 'btn-outline-secondary'">全部</a>
+        <a th:href="@{/student/textbook/my(status='PENDING', keyword=${keyword})}" class="btn btn-sm" th:classappend="${statusFilter == 'PENDING'} ? 'btn-primary' : 'btn-outline-secondary'">待审核</a>
+        <a th:href="@{/student/textbook/my(status='APPROVED', keyword=${keyword})}" class="btn btn-sm" th:classappend="${statusFilter == 'APPROVED'} ? 'btn-primary' : 'btn-outline-secondary'">已上架</a>
+        <a th:href="@{/student/textbook/my(status='SOLD_OUT', keyword=${keyword})}" class="btn btn-sm" th:classappend="${statusFilter == 'SOLD_OUT'} ? 'btn-primary' : 'btn-outline-secondary'">已下架/售罄</a>
+        <a th:href="@{/student/textbook/my(status='REJECTED', keyword=${keyword})}" class="btn btn-sm" th:classappend="${statusFilter == 'REJECTED'} ? 'btn-primary' : 'btn-outline-secondary'">已拒绝</a>
+    </div>
+
+    <div class="table-responsive">
         <table class="table align-middle">
             <thead>
             <tr>
@@ -23,6 +37,7 @@
                 <th>库存</th>
                 <th>状态</th>
                 <th>发布时间</th>
+                <th>管理操作</th>
             </tr>
             </thead>
             <tbody>
@@ -35,6 +50,7 @@
                         <div class="table-book-meta">
                             <a th:href="@{/textbook/detail/{id}(id=${t.id})}" th:text="${t.name}">教材名称</a>
                             <span th:text="${#strings.isEmpty(t.author) ? '作者待补充' : t.author}">作者</span>
+                            <span th:text="${#strings.isEmpty(t.publisher) ? '出版社待补充' : t.publisher}">出版社</span>
                         </div>
                     </div>
                 </td>
@@ -42,11 +58,31 @@
                 <td th:text="${t.quantity}">-</td>
                 <td>
                     <span th:if="${t.status.name() == 'PENDING'}" class="badge bg-warning text-dark">待审核</span>
-                    <span th:if="${t.status.name() == 'APPROVED'}" class="badge bg-success">已通过</span>
+                    <span th:if="${t.status.name() == 'APPROVED'}" class="badge bg-success">已上架</span>
                     <span th:if="${t.status.name() == 'REJECTED'}" class="badge bg-danger">已拒绝</span>
-                    <span th:if="${t.status.name() == 'SOLD_OUT'}" class="badge bg-secondary">已售罄</span>
+                    <span th:if="${t.status.name() == 'SOLD_OUT'}" class="badge bg-secondary">已下架/售罄</span>
                 </td>
                 <td th:text="${#temporals.format(t.createTime, 'yyyy-MM-dd HH:mm')}">-</td>
+                <td>
+                    <form th:action="@{/student/textbook/{id}/update(id=${t.id}, status=${statusFilter}, keyword=${keyword}, page=${textbooks.number})}" method="post" class="d-flex gap-2 flex-wrap mb-2">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <input type="number" name="price" min="0.01" step="0.01" class="form-control form-control-sm" style="width: 110px" th:value="${t.price}"/>
+                        <input type="number" name="quantity" min="0" class="form-control form-control-sm" style="width: 90px" th:value="${t.quantity}"/>
+                        <button type="submit" class="btn btn-sm btn-outline-primary">保存</button>
+                    </form>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <form th:if="${t.status.name() == 'APPROVED'}" th:action="@{/student/textbook/{id}/status(id=${t.id}, status=${statusFilter}, keyword=${keyword}, page=${textbooks.number})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <input type="hidden" name="action" value="down"/>
+                            <button type="submit" class="btn btn-sm btn-outline-danger">下架</button>
+                        </form>
+                        <form th:if="${t.status.name() == 'SOLD_OUT'}" th:action="@{/student/textbook/{id}/status(id=${t.id}, status=${statusFilter}, keyword=${keyword}, page=${textbooks.number})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <input type="hidden" name="action" value="up"/>
+                            <button type="submit" class="btn btn-sm btn-outline-success">重新上架</button>
+                        </form>
+                    </div>
+                </td>
             </tr>
             </tbody>
         </table>
@@ -54,8 +90,8 @@
 
     <nav th:if="${textbooks.totalPages > 1}" class="mt-4">
         <ul class="pagination justify-content-center">
-            <li class="page-item" th:classappend="${!textbooks.first} ? '' : 'disabled'"><a class="page-link" th:href="@{/student/textbook/my(page=${textbooks.number - 1})}">上一页</a></li>
-            <li class="page-item" th:classappend="${!textbooks.last} ? '' : 'disabled'"><a class="page-link" th:href="@{/student/textbook/my(page=${textbooks.number + 1})}">下一页</a></li>
+            <li class="page-item" th:classappend="${!textbooks.first} ? '' : 'disabled'"><a class="page-link" th:href="@{/student/textbook/my(status=${statusFilter}, keyword=${keyword}, page=${T(java.lang.Math).max(textbooks.number - 1, 0)})}">上一页</a></li>
+            <li class="page-item" th:classappend="${!textbooks.last} ? '' : 'disabled'"><a class="page-link" th:href="@{/student/textbook/my(status=${statusFilter}, keyword=${keyword}, page=${T(java.lang.Math).min(textbooks.number + 1, textbooks.totalPages - 1)})}">下一页</a></li>
         </ul>
     </nav>
 </div>

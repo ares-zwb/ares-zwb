@@ -1,6 +1,8 @@
 package com.campus.textbook.controller;
 
 import com.campus.textbook.entity.*;
+import com.campus.textbook.repository.OrderRepository;
+import com.campus.textbook.repository.TextbookRepository;
 import com.campus.textbook.repository.UserRepository;
 import com.campus.textbook.service.*;
 import com.campus.textbook.util.SecurityUtils;
@@ -19,16 +21,21 @@ import java.util.List;
 public class StudentController {
 
     private final UserRepository userRepository;
+    private final TextbookRepository textbookRepository;
+    private final OrderRepository orderRepository;
     private final UserService userService;
     private final TextbookService textbookService;
     private final OrderService orderService;
     private final MessageService messageService;
     private final AnnouncementService announcementService;
 
-    public StudentController(UserRepository userRepository, UserService userService,
+    public StudentController(UserRepository userRepository, TextbookRepository textbookRepository,
+                             OrderRepository orderRepository, UserService userService,
                              TextbookService textbookService, OrderService orderService,
                              MessageService messageService, AnnouncementService announcementService) {
         this.userRepository = userRepository;
+        this.textbookRepository = textbookRepository;
+        this.orderRepository = orderRepository;
         this.userService = userService;
         this.textbookService = textbookService;
         this.orderService = orderService;
@@ -50,9 +57,15 @@ public class StudentController {
     @GetMapping("/dashboard")
     public String dashboard(Model model) {
         User user = getCurrentUser();
+        long approvedTextbookCount = textbookRepository.countBySellerAndStatus(user, Textbook.TextbookStatus.APPROVED);
+        long buyOrderCount = orderRepository.countByBuyer(user);
+        long sellOrderCount = orderRepository.countBySeller(user);
         model.addAttribute("user", user);
         model.addAttribute("announcements", announcementService.listRecentPublished(5));
         model.addAttribute("unreadCount", messageService.countUnread(user));
+        model.addAttribute("approvedTextbookCount", approvedTextbookCount);
+        model.addAttribute("buyOrderCount", buyOrderCount);
+        model.addAttribute("sellOrderCount", sellOrderCount);
         return "student/dashboard";
     }
 
@@ -74,11 +87,64 @@ public class StudentController {
     }
 
     @GetMapping("/textbook/my")
-    public String myTextbooks(@RequestParam(defaultValue = "0") int page, Model model) {
+    public String myTextbooks(@RequestParam(required = false) String status,
+                              @RequestParam(required = false) String keyword,
+                              @RequestParam(defaultValue = "0") int page, Model model) {
         User user = getCurrentUser();
-        Page<Textbook> list = textbookService.findBySeller(user, null, PageRequest.of(normalizePage(page), 10));
+        Textbook.TextbookStatus st = null;
+        try {
+            if (status != null && !status.isEmpty()) st = Textbook.TextbookStatus.valueOf(status);
+        } catch (IllegalArgumentException ignored) {}
+        Page<Textbook> list = textbookService.findBySellerWithFilters(user, st, keyword, PageRequest.of(normalizePage(page), 10));
         model.addAttribute("textbooks", list);
+        model.addAttribute("statusFilter", status);
+        model.addAttribute("keyword", keyword);
         return "student/my-textbooks";
+    }
+
+    @PostMapping("/textbook/{id}/update")
+    public String updateTextbook(@PathVariable Long id,
+                                 @RequestParam(required = false) BigDecimal price,
+                                 @RequestParam(required = false) Integer quantity,
+                                 @RequestParam(required = false) String description,
+                                 @RequestParam(required = false) String status,
+                                 @RequestParam(required = false) String keyword,
+                                 @RequestParam(required = false) Integer page,
+                                 RedirectAttributes ra) {
+        User user = getCurrentUser();
+        try {
+            textbookService.updateBySeller(id, user, price, quantity, description);
+            ra.addFlashAttribute("success", "教材信息已更新");
+        } catch (Exception e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/student/textbook/my" + buildTextbookQuery(status, keyword, page);
+    }
+
+    @PostMapping("/textbook/{id}/status")
+    public String changeTextbookStatus(@PathVariable Long id,
+                                       @RequestParam String action,
+                                       @RequestParam(required = false) String status,
+                                       @RequestParam(required = false) String keyword,
+                                       @RequestParam(required = false) Integer page,
+                                       RedirectAttributes ra) {
+        User user = getCurrentUser();
+        Textbook.TextbookStatus target;
+        if ("up".equalsIgnoreCase(action)) {
+            target = Textbook.TextbookStatus.APPROVED;
+        } else if ("down".equalsIgnoreCase(action)) {
+            target = Textbook.TextbookStatus.SOLD_OUT;
+        } else {
+            ra.addFlashAttribute("error", "无效操作");
+            return "redirect:/student/textbook/my" + buildTextbookQuery(status, keyword, page);
+        }
+        try {
+            textbookService.changeStatusBySeller(id, user, target);
+            ra.addFlashAttribute("success", target == Textbook.TextbookStatus.APPROVED ? "教材已上架" : "教材已下架");
+        } catch (Exception e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/student/textbook/my" + buildTextbookQuery(status, keyword, page);
     }
 
     @GetMapping("/textbook/publish")
@@ -188,6 +254,20 @@ public class StudentController {
         if (status != null && !status.isEmpty()) {
             if (sb.length() > 0) sb.append("&");
             sb.append("status=").append(status);
+        }
+        return sb.length() > 0 ? "?" + sb : "";
+    }
+
+    private String buildTextbookQuery(String status, String keyword, Integer page) {
+        StringBuilder sb = new StringBuilder();
+        if (status != null && !status.isEmpty()) sb.append("status=").append(status);
+        if (keyword != null && !keyword.isEmpty()) {
+            if (sb.length() > 0) sb.append("&");
+            sb.append("keyword=").append(keyword);
+        }
+        if (page != null && page >= 0) {
+            if (sb.length() > 0) sb.append("&");
+            sb.append("page=").append(page);
         }
         return sb.length() > 0 ? "?" + sb : "";
     }

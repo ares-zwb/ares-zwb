@@ -6,21 +6,18 @@
 </head>
 <body>
 <div th:fragment="content">
-    <section class="page-header">
+    <section class="page-header mb-4">
         <div>
-            <h2>商家运营看板</h2>
-            <p>集中查看库存、订单与收入概览，快速进入常用操作。</p>
+            <h2 th:text="${store != null && store.storeName != null ? store.storeName : '商家运营中心'}">商家运营中心</h2>
+            <p>快速进入教材管理、订单处理、消息中心和店铺设置。</p>
         </div>
         <div class="d-flex gap-2 flex-wrap">
-            <a href="/student/dashboard" class="btn btn-outline-light btn-sm">学生中心</a>
-            <a href="/merchant/dashboard" class="btn btn-light btn-sm">商家中心</a>
-            <a href="/admin/dashboard" class="btn btn-outline-light btn-sm">后台管理</a>
-            <a href="/merchant/textbook/batch" class="btn btn-light">批量上架</a>
-            <a href="/merchant/store" class="btn btn-outline-light">店铺设置</a>
+            <a href="/merchant/textbook/list" class="badge-soft badge-soft-link"><i class="bi bi-journal-text"></i>在售教材 <span th:text="${onSaleCount}">0</span></a>
+            <a href="/merchant/store" class="badge-soft badge-soft-link"><i class="bi bi-shop"></i>店铺状态 <span th:text="${store != null ? '已完善' : '待设置'}">已完善</span></a>
         </div>
     </section>
 
-    <div class="stats-grid mt-4">
+    <div class="stats-grid mb-4">
         <div class="stats-card">
             <div class="icon"><i class="bi bi-journal-text"></i></div>
             <div class="label">在售教材</div>
@@ -38,37 +35,94 @@
         </div>
     </div>
 
-    <div class="row g-4 mt-1">
-        <div class="col-md-6 col-xl-4">
-            <div class="panel-card h-100">
-                <h5>店铺资料</h5>
-                <p class="text-muted">维护店铺名称、描述、地址和联系方式。</p>
-                <a href="/merchant/store" class="btn btn-outline-primary">进入店铺设置</a>
-            </div>
-        </div>
-        <div class="col-md-6 col-xl-4">
-            <div class="panel-card h-100">
-                <h5>教材管理</h5>
-                <p class="text-muted">维护教材价格、库存与上下架状态。</p>
-                <a href="/merchant/textbook/list" class="btn btn-outline-primary">查看教材列表</a>
-            </div>
-        </div>
-        <div class="col-md-6 col-xl-4">
-            <div class="panel-card h-100">
-                <h5>订单与财务</h5>
-                <p class="text-muted">处理订单履约并查看近期收入表现。</p>
-                <div class="d-flex gap-2 flex-wrap">
-                    <a href="/merchant/orders" class="btn btn-outline-primary">订单处理</a>
-                    <a href="/merchant/finance" class="btn btn-outline-primary">财务中心</a>
+    <div class="row g-3">
+        <div class="col-md-3">
+            <a href="/merchant/textbook/list" class="quick-action">
+                <div class="card h-100">
+                    <div class="card-body text-center d-flex flex-column justify-content-center">
+                        <i class="bi bi-book fs-3 text-primary"></i>
+                        <h6 class="mt-3 mb-1">教材管理</h6>
+                        <p class="text-muted small mb-0">维护价格、库存和上下架状态</p>
+                    </div>
                 </div>
-            </div>
+            </a>
         </div>
-        <div class="col-md-6 col-xl-4">
-            <div class="panel-card h-100">
-                <h5>消息中心</h5>
-                <p class="text-muted">查看学生咨询并继续回复，统一跟进沟通记录。</p>
-                <a href="/merchant/messages" class="btn btn-outline-primary">进入消息中心</a>
+        <div class="col-md-3">
+            <a href="/merchant/textbook/batch" class="quick-action">
+                <div class="card h-100">
+                    <div class="card-body text-center d-flex flex-column justify-content-center">
+                        <i class="bi bi-plus-square fs-3 text-primary"></i>
+                        <h6 class="mt-3 mb-1">批量上架</h6>
+                        <p class="text-muted small mb-0">快速录入并提交多本教材</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="/merchant/orders" class="quick-action">
+                <div class="card h-100">
+                    <div class="card-body text-center d-flex flex-column justify-content-center">
+                        <i class="bi bi-receipt-cutoff fs-3 text-primary"></i>
+                        <h6 class="mt-3 mb-1">订单处理</h6>
+                        <p class="text-muted small mb-0">查看订单并跟进履约进度</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="/merchant/messages" class="quick-action">
+                <div class="card h-100">
+                    <div class="card-body text-center d-flex flex-column justify-content-center">
+                        <i class="bi bi-chat-dots fs-3 text-primary"></i>
+                        <h6 class="mt-3 mb-1">消息中心</h6>
+                        <p class="text-muted small mb-0">集中回复学生咨询和问价</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3 mt-1">
+        <div class="col-md-6">
+            <a href="/merchant/finance" class="quick-action">
+                <div class="card h-100">
+                    <div class="card-body text-center d-flex flex-column justify-content-center">
+                        <i class="bi bi-cash-stack fs-3 text-primary"></i>
+                        <h6 class="mt-3 mb-1">财务中心</h6>
+                        <p class="text-muted small mb-0">查看收入表现和近期结算情况</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-6">
+            <a href="/merchant/store" class="quick-action">
+                <div class="card h-100">
+                    <div class="card-body text-center d-flex flex-column justify-content-center">
+                        <i class="bi bi-gear fs-3 text-primary"></i>
+                        <h6 class="mt-3 mb-1">店铺设置</h6>
+                        <p class="text-muted small mb-0">完善店铺名称、电话、地址和说明</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">平台公告</h5>
+            <a href="/merchant/announcements" class="small">查看全部</a>
+        </div>
+        <div class="card-body">
+            <div th:if="${!#lists.isEmpty(announcements)}" class="d-grid gap-3">
+                <a href="/merchant/announcements" class="panel-card d-flex justify-content-between align-items-center flex-wrap gap-2 text-decoration-none text-reset" th:each="a : ${announcements}">
+                    <div>
+                        <div class="fw-semibold" th:text="${a.title}">公告标题</div>
+                        <div class="text-muted small" th:text="${a.content}">公告摘要</div>
+                    </div>
+                    <span class="text-muted small" th:text="${#temporals.format(a.publishTime != null ? a.publishTime : a.createTime, 'yyyy-MM-dd')}">日期</span>
+                </a>
             </div>
+            <p th:if="${#lists.isEmpty(announcements)}" class="text-muted mb-0">暂无公告</p>
         </div>
     </div>
 </div>

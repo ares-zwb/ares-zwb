@@ -26,12 +26,14 @@ public class MerchantController {
     private final TextbookService textbookService;
     private final OrderService orderService;
     private final MessageService messageService;
+    private final AnnouncementService announcementService;
     private final com.campus.textbook.repository.TextbookRepository textbookRepository;
     private final com.campus.textbook.repository.OrderRepository orderRepository;
 
     public MerchantController(UserRepository userRepository, UserService userService,
                               StoreService storeService, TextbookService textbookService,
                               OrderService orderService, MessageService messageService,
+                              AnnouncementService announcementService,
                               com.campus.textbook.repository.TextbookRepository textbookRepository,
                               com.campus.textbook.repository.OrderRepository orderRepository) {
         this.userRepository = userRepository;
@@ -40,6 +42,7 @@ public class MerchantController {
         this.textbookService = textbookService;
         this.orderService = orderService;
         this.messageService = messageService;
+        this.announcementService = announcementService;
         this.textbookRepository = textbookRepository;
         this.orderRepository = orderRepository;
     }
@@ -67,6 +70,7 @@ public class MerchantController {
         model.addAttribute("onSaleCount", onSaleCount);
         model.addAttribute("orderCount", orderCount);
         model.addAttribute("revenue", revenue != null ? revenue : BigDecimal.ZERO);
+        model.addAttribute("announcements", announcementService.listRecentPublished(5));
         return "merchant/dashboard";
     }
 
@@ -296,6 +300,12 @@ public class MerchantController {
         model.addAttribute("unreadCount", messageService.countUnread(user));
         model.addAttribute("user", user);
         return "merchant/messages";
+    }
+
+    @GetMapping("/announcements")
+    public String announcements(@RequestParam(defaultValue = "0") int page, Model model) {
+        model.addAttribute("announcements", announcementService.listPublished(PageRequest.of(normalizePage(page), 10)));
+        return "merchant/announcements";
     }
 
     @PostMapping("/message/send")
