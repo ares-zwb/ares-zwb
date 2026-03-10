@@ -649,12 +649,7 @@ textarea.form-control {
     z-index: 1;
 }
 
-.hero-home-single {
-    max-width: 1040px;
-    margin: 0 auto;
-}
-
-.hero-home-single .hero-search {
+.hero-home .hero-search {
     max-width: 760px;
     margin-left: auto;
     margin-right: auto;

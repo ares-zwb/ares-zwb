@@ -35,7 +35,7 @@ public class TextbookController {
                        @RequestParam(defaultValue = "0") int page,
                        Model model) {
         Page<Textbook> result = textbookService.listApproved(keyword, category,
-                PageRequest.of(normalizePage(page), 20));
+                PageRequest.of(normalizePage(page), 15));
         model.addAttribute("textbooks", result);
         model.addAttribute("keyword", keyword);
         model.addAttribute("category", category);
