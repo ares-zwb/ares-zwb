@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout-modern :: layout(~{::content})}">
+<head>
+    <meta charset="UTF-8"/>
+    <title>订单总览 - 高校教材交易平台</title>
+</head>
+<body>
+<div th:fragment="content">
+    <section class="page-header">
+        <div>
+            <h2>订单总览</h2>
+            <p>查看平台全部订单，并按状态快速筛选。</p>
+        </div>
+    </section>
+
+    <div class="d-flex flex-wrap gap-2 mt-4 mb-3">
+        <a th:href="@{/admin/orders}" class="btn btn-sm admin-btn"
+           th:classappend="${statusFilter == null} ? 'admin-btn--primary' : 'admin-btn--secondary'">全部</a>
+        <a th:href="@{/admin/orders(status='PENDING')}" class="btn btn-sm admin-btn"
+           th:classappend="${statusFilter == 'PENDING'} ? 'admin-btn--warning' : 'admin-btn--secondary'">待支付</a>
+        <a th:href="@{/admin/orders(status='PAID')}" class="btn btn-sm admin-btn"
+           th:classappend="${statusFilter == 'PAID'} ? 'admin-btn--primary' : 'admin-btn--secondary'">已支付</a>
+        <a th:href="@{/admin/orders(status='SHIPPED')}" class="btn btn-sm admin-btn"
+           th:classappend="${statusFilter == 'SHIPPED'} ? 'admin-btn--primary' : 'admin-btn--secondary'">已发货</a>
+        <a th:href="@{/admin/orders(status='COMPLETED')}" class="btn btn-sm admin-btn"
+           th:classappend="${statusFilter == 'COMPLETED'} ? 'admin-btn--success' : 'admin-btn--secondary'">已完成</a>
+        <a th:href="@{/admin/orders(status='CANCELLED')}" class="btn btn-sm admin-btn"
+           th:classappend="${statusFilter == 'CANCELLED'} ? 'admin-btn--danger' : 'admin-btn--secondary'">已取消</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+            <tr>
+                <th>订单号</th>
+                <th>买家</th>
+                <th>卖家</th>
+                <th>金额</th>
+                <th>状态</th>
+                <th>创建时间</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="o : ${orders.content}">
+                <td th:text="${o.orderNo}">-</td>
+                <td th:text="${o.buyer.realName} ?: ${o.buyer.username}">-</td>
+                <td th:text="${o.seller.realName} ?: ${o.seller.username}">-</td>
+                <td th:text="'¥' + ${o.totalAmount}">-</td>
+                <td>
+                    <span th:if="${o.status.name() == 'PENDING'}" class="badge bg-warning text-dark">待支付</span>
+                    <span th:if="${o.status.name() == 'PAID'}" class="badge bg-info text-dark">已支付</span>
+                    <span th:if="${o.status.name() == 'SHIPPED'}" class="badge bg-primary">已发货</span>
+                    <span th:if="${o.status.name() == 'COMPLETED'}" class="badge bg-success">已完成</span>
+                    <span th:if="${o.status.name() == 'CANCELLED'}" class="badge bg-secondary">已取消</span>
+                </td>
+                <td th:text="${#temporals.format(o.createTime, 'yyyy-MM-dd HH:mm')}">-</td>
+            </tr>
+            <tr th:if="${orders.isEmpty()}">
+                <td colspan="6" class="text-center text-muted py-4">当前筛选条件下没有订单。</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav th:if="${orders.totalPages > 1}" class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${!orders.first} ? '' : 'disabled'">
+                <a class="page-link" th:href="@{/admin/orders(status=${statusFilter}, page=${T(java.lang.Math).max(orders.number - 1, 0)})}">上一页</a>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link">第 <span th:text="${orders.number + 1}">1</span> / <span th:text="${orders.totalPages}">1</span> 页</span>
+            </li>
+            <li class="page-item" th:classappend="${!orders.last} ? '' : 'disabled'">
+                <a class="page-link" th:href="@{/admin/orders(status=${statusFilter}, page=${T(java.lang.Math).min(orders.number + 1, orders.totalPages - 1)})}">下一页</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+</body>
+</html>

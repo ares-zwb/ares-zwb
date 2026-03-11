@@ -34,16 +34,16 @@ public class LoginAuditHandler implements AuthenticationSuccessHandler {
                 }
 
                 if (user.getRole() == User.UserRole.ADMIN) {
-                    target = "/admin/textbooks";
+                    target = "/admin/dashboard";
                 } else if (user.getRole() == User.UserRole.STUDENT) {
-                    target = "/student/dashboard";
+                    target = "/textbook/list";
                 } else if (user.getRole() == User.UserRole.MERCHANT) {
                     target = "/merchant/dashboard";
                 }
             } else if (authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {
-                target = "/admin/textbooks";
+                target = "/admin/dashboard";
             } else if (authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_STUDENT"))) {
-                target = "/student/dashboard";
+                target = "/textbook/list";
             } else if (authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_MERCHANT"))) {
                 target = "/merchant/dashboard";
             }

@@ -43,7 +43,7 @@
 
 ### 方式一：直接使用本地覆盖文件
 
-根目录 `application-local.ymlecode` 仅作为本地覆盖文件存在，推荐仍然通过 `DB_USERNAME` / `DB_PASSWORD` 注入凭据，然后执行：
+根目录 `application-local.ymle` 仅作为本地覆盖文件存在，推荐仍然通过 `DB_USERNAME` / `DB_PASSWORD` 注入凭据，然后执行：
 
 ```powershell
 mvn spring-boot:run

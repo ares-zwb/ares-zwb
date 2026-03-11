@@ -2,16 +2,20 @@ package com.campus.textbook.service;
 
 import com.campus.textbook.entity.User;
 import com.campus.textbook.repository.UserRepository;
+import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import jakarta.persistence.criteria.Predicate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class UserService {
@@ -41,7 +45,6 @@ public class UserService {
         user.setEmail(email);
         user.setStudentNo(studentNo);
         user.setEnabled(true);
-        // 学生、商家注册后进入待审核状态
         user.setAuditStatus(User.AuditStatus.PENDING);
         return userRepository.save(user);
     }
@@ -57,11 +60,19 @@ public class UserService {
     @Transactional
     public User updateProfile(Long userId, String realName, String phone, String email, String avatar) {
         User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("用户不存在"));
-        if (realName != null) user.setRealName(realName);
-        if (phone != null) user.setPhone(phone);
-        if (email != null) user.setEmail(email);
-        if (avatar != null) user.setAvatar(avatar);
-        user.setUpdateTime(java.time.LocalDateTime.now());
+        if (realName != null) {
+            user.setRealName(realName);
+        }
+        if (phone != null) {
+            user.setPhone(phone);
+        }
+        if (email != null) {
+            user.setEmail(email);
+        }
+        if (avatar != null) {
+            user.setAvatar(avatar);
+        }
+        user.setUpdateTime(LocalDateTime.now());
         return userRepository.save(user);
     }
 
@@ -70,7 +81,7 @@ public class UserService {
         User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("用户不存在"));
         user.setAuditStatus(status);
         user.setAuditRemark(remark);
-        user.setUpdateTime(java.time.LocalDateTime.now());
+        user.setUpdateTime(LocalDateTime.now());
         return userRepository.save(user);
     }
 
@@ -94,12 +105,32 @@ public class UserService {
     public User setEnabled(Long userId, boolean enabled) {
         User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("用户不存在"));
         user.setEnabled(enabled);
-        user.setUpdateTime(java.time.LocalDateTime.now());
+        user.setUpdateTime(LocalDateTime.now());
         return userRepository.save(user);
     }
 
     public Page<User> searchUsers(User.UserRole role, User.AuditStatus auditStatus, String keyword, Pageable pageable) {
-        Specification<User> spec = (root, query, cb) -> {
+        return userRepository.findAll(buildUserSearchSpecification(role, auditStatus, keyword, null), pageable);
+    }
+
+    public List<Long> resolveSelectedUserIds(User.UserRole role, User.AuditStatus auditStatus, String keyword,
+                                             boolean selectAll, List<Long> includedIds, List<Long> excludedIds) {
+        Set<Long> normalizedIncludedIds = normalizeIds(includedIds);
+        Set<Long> normalizedExcludedIds = normalizeIds(excludedIds);
+        if (selectAll) {
+            return userRepository.findAll(
+                            buildUserSearchSpecification(role, auditStatus, keyword, normalizedExcludedIds),
+                            Sort.by(Sort.Direction.ASC, "id"))
+                    .stream()
+                    .map(User::getId)
+                    .toList();
+        }
+        return new ArrayList<>(normalizedIncludedIds);
+    }
+
+    private Specification<User> buildUserSearchSpecification(User.UserRole role, User.AuditStatus auditStatus,
+                                                             String keyword, Set<Long> excludedIds) {
+        return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
             if (role != null) {
                 predicates.add(cb.equal(root.get("role"), role));
@@ -117,8 +148,23 @@ public class UserService {
                         cb.like(cb.lower(root.get("studentNo")), pattern)
                 ));
             }
+            if (excludedIds != null && !excludedIds.isEmpty()) {
+                predicates.add(cb.not(root.get("id").in(excludedIds)));
+            }
             return cb.and(predicates.toArray(new Predicate[0]));
         };
-        return userRepository.findAll(spec, pageable);
+    }
+
+    private Set<Long> normalizeIds(List<Long> ids) {
+        Set<Long> normalized = new LinkedHashSet<>();
+        if (ids == null) {
+            return normalized;
+        }
+        for (Long id : ids) {
+            if (id != null && id > 0) {
+                normalized.add(id);
+            }
+        }
+        return normalized;
     }
 }

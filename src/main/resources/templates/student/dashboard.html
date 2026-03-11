@@ -20,21 +20,21 @@
     </section>
 
     <div class="stats-grid mb-4">
-        <div class="stats-card">
+        <a href="/student/textbook/my?status=APPROVED" class="stats-card stats-card-link">
             <div class="icon"><i class="bi bi-book-half"></i></div>
             <div class="label">已上架教材</div>
             <p class="value" th:text="${approvedTextbookCount}">0</p>
-        </div>
-        <div class="stats-card">
+        </a>
+        <a href="/student/orders?type=buy" class="stats-card stats-card-link">
             <div class="icon"><i class="bi bi-credit-card"></i></div>
             <div class="label">购买订单</div>
             <p class="value" th:text="${buyOrderCount}">0</p>
-        </div>
-        <div class="stats-card">
+        </a>
+        <a href="/student/orders?type=sell" class="stats-card stats-card-link">
             <div class="icon"><i class="bi bi-bag-check"></i></div>
             <div class="label">出售订单</div>
             <p class="value" th:text="${sellOrderCount}">0</p>
-        </div>
+        </a>
     </div>
 
     <div class="row g-3">

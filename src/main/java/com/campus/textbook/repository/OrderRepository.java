@@ -21,6 +21,8 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     Page<Order> findBySeller(User seller, Pageable pageable);
 
+    Page<Order> findAllByStatus(Order.OrderStatus status, Pageable pageable);
+
     Page<Order> findByBuyerAndStatus(User buyer, Order.OrderStatus status, Pageable pageable);
 
     Page<Order> findBySellerAndStatus(User seller, Order.OrderStatus status, Pageable pageable);

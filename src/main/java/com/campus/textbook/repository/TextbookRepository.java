@@ -28,5 +28,7 @@ public interface TextbookRepository extends JpaRepository<Textbook, Long>, JpaSp
 
     long countBySellerAndStatus(User seller, Textbook.TextbookStatus status);
 
+    long countByStatus(Textbook.TextbookStatus status);
+
     List<Textbook> findByStatus(Textbook.TextbookStatus status);
 }

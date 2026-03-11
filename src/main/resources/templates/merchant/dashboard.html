@@ -8,31 +8,31 @@
 <div th:fragment="content">
     <section class="page-header mb-4">
         <div>
-            <h2 th:text="${store != null && store.storeName != null ? store.storeName : '商家运营中心'}">商家运营中心</h2>
-            <p>快速进入教材管理、订单处理、消息中心和店铺设置。</p>
+            <h2>商家中心</h2>
+            <p>集中处理在售教材、订单履约、消息沟通与店铺信息维护。</p>
         </div>
         <div class="d-flex gap-2 flex-wrap">
-            <a href="/merchant/textbook/list" class="badge-soft badge-soft-link"><i class="bi bi-journal-text"></i>在售教材 <span th:text="${onSaleCount}">0</span></a>
-            <a href="/merchant/store" class="badge-soft badge-soft-link"><i class="bi bi-shop"></i>店铺状态 <span th:text="${store != null ? '已完善' : '待设置'}">已完善</span></a>
+            <a href="/merchant/textbook/list" class="badge-soft badge-soft-link"><i class="bi bi-journal-text"></i>在售教材 <span th:text="${onSaleCount}">0</span> 本</a>
+            <a href="/merchant/store" class="badge-soft badge-soft-link"><i class="bi bi-shop"></i>店铺资料 <span th:text="${store != null ? '已完善' : '待完善'}">已完善</span></a>
         </div>
     </section>
 
     <div class="stats-grid mb-4">
-        <div class="stats-card">
+        <a href="/merchant/textbook/list?status=APPROVED" class="stats-card stats-card-link">
             <div class="icon"><i class="bi bi-journal-text"></i></div>
             <div class="label">在售教材</div>
             <p class="value" th:text="${onSaleCount}">0</p>
-        </div>
-        <div class="stats-card">
+        </a>
+        <a href="/merchant/orders" class="stats-card stats-card-link">
             <div class="icon"><i class="bi bi-bag-check"></i></div>
             <div class="label">订单数量</div>
             <p class="value" th:text="${orderCount}">0</p>
-        </div>
-        <div class="stats-card">
+        </a>
+        <a href="/merchant/finance" class="stats-card stats-card-link">
             <div class="icon"><i class="bi bi-cash-stack"></i></div>
             <div class="label">累计收入</div>
             <p class="value" th:text="'¥' + ${revenue}">¥0</p>
-        </div>
+        </a>
     </div>
 
     <div class="row g-3">
