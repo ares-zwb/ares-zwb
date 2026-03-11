@@ -9,10 +9,12 @@
     <section class="page-header">
         <div>
             <h2>教材审核</h2>
-            <p>按状态筛选教材，执行通过或拒绝处理。</p>
+            <p>按状态筛选教材，并支持跨页全选后批量通过或拒绝。</p>
         </div>
     </section>
 
+    <section class="page-section textbook-admin-shell"
+             th:attr="data-total-results=${textbooks.totalElements},data-selection-reset=${selectionReset},data-status-filter=${statusFilter ?: ''}">
     <div class="d-flex flex-wrap gap-2 mt-4 mb-3">
         <a th:href="@{/admin/textbooks}" class="btn btn-sm" th:classappend="${statusFilter == null} ? 'btn-primary' : 'btn-outline-secondary'">全部</a>
         <a th:href="@{/admin/textbooks(status='PENDING')}" class="btn btn-sm" th:classappend="${statusFilter == 'PENDING'} ? 'btn-primary' : 'btn-outline-secondary'">待审核</a>
@@ -20,11 +22,50 @@
         <a th:href="@{/admin/textbooks(status='REJECTED')}" class="btn btn-sm" th:classappend="${statusFilter == 'REJECTED'} ? 'btn-primary' : 'btn-outline-secondary'">已拒绝</a>
     </div>
 
+    <div class="selection-panel mb-3">
+        <div class="selection-panel__main">
+            <div class="form-check user-master-check m-0">
+                <input class="form-check-input" type="checkbox" id="selectAllTextbooks"
+                       aria-label="全选当前筛选结果中的全部教材"/>
+                <label class="visually-hidden" for="selectAllTextbooks">全选当前筛选结果</label>
+            </div>
+            <span class="selection-panel__meta">
+                当前条件共 <strong th:text="${textbooks.totalElements}">0</strong> 本教材
+            </span>
+            <span class="selection-panel__meta" id="textbookSelectionSummary">未选择教材</span>
+        </div>
+        <form id="textbookBatchActionForm"
+              th:action="@{/admin/textbooks/batch}"
+              method="post"
+              class="selection-panel__actions">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <input type="hidden" name="statusFilter" th:value="${statusFilter}"/>
+            <input type="hidden" name="page" th:value="${textbooks.number}"/>
+            <input type="hidden" name="selectAll" id="textbookSelectAllInput" value="false"/>
+            <div id="textbookIncludedIdsContainer"></div>
+            <div id="textbookExcludedIdsContainer"></div>
+            <select name="action" class="form-select form-select-sm user-batch-select" id="textbookBatchActionSelect">
+                <option value="approve">批量审核通过</option>
+                <option value="reject">批量审核拒绝</option>
+            </select>
+            <button class="btn btn-sm btn-primary admin-btn admin-btn--primary" type="submit" id="textbookBatchActionButton">执行批量审核</button>
+            <button class="btn btn-sm btn-outline-secondary admin-btn admin-btn--secondary admin-btn--nowrap" type="button" id="clearTextbookSelectionButton">清空选项</button>
+        </form>
+    </div>
+
     <div class="table-responsive">
         <table class="table align-middle">
-            <thead><tr><th>ID</th><th>教材名称</th><th>价格</th><th>发布者</th><th>状态</th><th>发布时间</th><th>操作</th></tr></thead>
+            <thead><tr><th class="user-select-col"><div class="form-check m-0 user-header-check"><input class="form-check-input" type="checkbox" id="tableSelectAllTextbooks" aria-label="全选当前筛选结果中的全部教材"/></div></th><th>ID</th><th>教材名称</th><th>价格</th><th>发布者</th><th>状态</th><th>发布时间</th><th>操作</th></tr></thead>
             <tbody>
             <tr th:each="t : ${textbooks.content}">
+                <td class="user-select-col">
+                    <div class="form-check m-0">
+                        <input class="form-check-input textbook-row-check"
+                               type="checkbox"
+                               th:id="${'textbook-check-' + t.id}"
+                               th:attr="data-textbook-id=${t.id}"/>
+                    </div>
+                </td>
                 <td th:text="${t.id}">-</td>
                 <td>
                     <div class="table-book-cell">
@@ -64,6 +105,9 @@
                     </div>
                 </td>
             </tr>
+            <tr th:if="${textbooks.isEmpty()}">
+                <td colspan="8" class="text-center text-muted py-4">当前筛选条件下没有教材。</td>
+            </tr>
             </tbody>
         </table>
     </div>
@@ -71,9 +115,182 @@
     <nav th:if="${textbooks.totalPages > 1}" class="mt-4">
         <ul class="pagination justify-content-center">
             <li class="page-item" th:classappend="${!textbooks.first} ? '' : 'disabled'"><a class="page-link" th:href="@{/admin/textbooks(status=${statusFilter}, page=${T(java.lang.Math).max(textbooks.number - 1, 0)})}">上一页</a></li>
+            <li class="page-item disabled"><span class="page-link">第 <span th:text="${textbooks.number + 1}">1</span> / <span th:text="${textbooks.totalPages}">1</span> 页</span></li>
             <li class="page-item" th:classappend="${!textbooks.last} ? '' : 'disabled'"><a class="page-link" th:href="@{/admin/textbooks(status=${statusFilter}, page=${T(java.lang.Math).min(textbooks.number + 1, textbooks.totalPages - 1)})}">下一页</a></li>
         </ul>
     </nav>
+    </section>
+
+    <script>
+        (function () {
+            const root = document.querySelector('.textbook-admin-shell');
+            if (!root) {
+                return;
+            }
+
+            const totalResults = Number(root.dataset.totalResults || '0');
+            const storageKey = ['admin-textbook-selection', root.dataset.statusFilter || ''].join('::');
+            const shouldReset = root.dataset.selectionReset === 'true';
+            const rowCheckboxes = Array.from(document.querySelectorAll('.textbook-row-check'));
+            const masterCheckboxes = [document.getElementById('selectAllTextbooks'), document.getElementById('tableSelectAllTextbooks')].filter(Boolean);
+            const summary = document.getElementById('textbookSelectionSummary');
+            const batchActionForm = document.getElementById('textbookBatchActionForm');
+            const batchActionButton = document.getElementById('textbookBatchActionButton');
+            const clearButton = document.getElementById('clearTextbookSelectionButton');
+            const selectAllInput = document.getElementById('textbookSelectAllInput');
+            const includedIdsContainer = document.getElementById('textbookIncludedIdsContainer');
+            const excludedIdsContainer = document.getElementById('textbookExcludedIdsContainer');
+
+            function createEmptyState() {
+                return { selectAll: false, includedIds: [], excludedIds: [] };
+            }
+
+            function uniqueIds(values) {
+                return Array.from(new Set((values || []).map(function (value) {
+                    return String(value);
+                }).filter(function (value) {
+                    return value !== '';
+                })));
+            }
+
+            function loadState() {
+                if (shouldReset) {
+                    sessionStorage.removeItem(storageKey);
+                    return createEmptyState();
+                }
+                try {
+                    const raw = sessionStorage.getItem(storageKey);
+                    if (!raw) {
+                        return createEmptyState();
+                    }
+                    const parsed = JSON.parse(raw);
+                    return {
+                        selectAll: Boolean(parsed.selectAll),
+                        includedIds: uniqueIds(parsed.includedIds),
+                        excludedIds: uniqueIds(parsed.excludedIds)
+                    };
+                } catch (error) {
+                    sessionStorage.removeItem(storageKey);
+                    return createEmptyState();
+                }
+            }
+
+            let state = loadState();
+
+            function selectedCount() {
+                return state.selectAll
+                    ? Math.max(0, totalResults - state.excludedIds.length)
+                    : state.includedIds.length;
+            }
+
+            function isSelected(id) {
+                const value = String(id);
+                return state.selectAll
+                    ? !state.excludedIds.includes(value)
+                    : state.includedIds.includes(value);
+            }
+
+            function renderHiddenIds(container, name, values) {
+                container.innerHTML = '';
+                values.forEach(function (value) {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = name;
+                    input.value = value;
+                    container.appendChild(input);
+                });
+            }
+
+            function persistState() {
+                const count = selectedCount();
+                if (count === 0) {
+                    sessionStorage.removeItem(storageKey);
+                } else {
+                    sessionStorage.setItem(storageKey, JSON.stringify(state));
+                }
+                syncUi();
+            }
+
+            function syncUi() {
+                const count = selectedCount();
+                const allSelected = totalResults > 0 && count === totalResults;
+                const partialSelected = count > 0 && !allSelected;
+
+                rowCheckboxes.forEach(function (checkbox) {
+                    checkbox.checked = isSelected(checkbox.dataset.textbookId);
+                });
+
+                masterCheckboxes.forEach(function (checkbox) {
+                    checkbox.checked = allSelected;
+                    checkbox.indeterminate = partialSelected;
+                    checkbox.disabled = totalResults === 0;
+                    checkbox.setAttribute('aria-checked', partialSelected ? 'mixed' : String(allSelected));
+                });
+
+                summary.textContent = count === 0 ? '未选择教材' : '已选 ' + count + ' 本教材';
+                batchActionButton.disabled = count === 0;
+                clearButton.disabled = count === 0;
+                selectAllInput.value = String(state.selectAll);
+                renderHiddenIds(includedIdsContainer, 'includedIds', state.includedIds);
+                renderHiddenIds(excludedIdsContainer, 'excludedIds', state.excludedIds);
+            }
+
+            function clearSelection() {
+                state = createEmptyState();
+                persistState();
+            }
+
+            function toggleSingle(id, checked) {
+                const value = String(id);
+                if (state.selectAll) {
+                    state.excludedIds = checked
+                        ? state.excludedIds.filter(function (item) { return item !== value; })
+                        : uniqueIds(state.excludedIds.concat(value));
+                } else {
+                    state.includedIds = checked
+                        ? uniqueIds(state.includedIds.concat(value))
+                        : state.includedIds.filter(function (item) { return item !== value; });
+                }
+                persistState();
+            }
+
+            masterCheckboxes.forEach(function (checkbox) {
+                checkbox.addEventListener('change', function () {
+                    if (checkbox.checked) {
+                        state = { selectAll: true, includedIds: [], excludedIds: [] };
+                        persistState();
+                    } else {
+                        clearSelection();
+                    }
+                });
+            });
+
+            rowCheckboxes.forEach(function (checkbox) {
+                checkbox.addEventListener('change', function () {
+                    toggleSingle(checkbox.dataset.textbookId, checkbox.checked);
+                });
+            });
+
+            clearButton.addEventListener('click', function () {
+                clearSelection();
+            });
+
+            batchActionForm.addEventListener('submit', function (event) {
+                if (selectedCount() === 0) {
+                    event.preventDefault();
+                    window.alert('请先选择至少一本教材再执行批量审核。');
+                    return;
+                }
+                syncUi();
+            });
+
+            if (totalResults === 0) {
+                clearSelection();
+            } else {
+                syncUi();
+            }
+        })();
+    </script>
 </div>
 </body>
 </html>

@@ -42,12 +42,12 @@
         <div class="col" th:each="t : ${textbooks.content}">
             <div class="card book-card">
                 <div class="card-body d-flex flex-column">
-                    <div class="book-cover">
+                    <a class="book-cover d-block" th:href="@{/textbook/detail/{id}(id=${t.id})}">
                         <img class="book-cover-img"
                              th:src="${#strings.isEmpty(t.coverImage)} ? @{/images/textbooks/{id}.svg(id=${t.id})} : ${t.coverImage}"
                              th:alt="${t.name}"
                              loading="lazy"/>
-                    </div>
+                    </a>
                     <div class="book-card-content d-flex flex-column h-100">
                         <span class="book-eyebrow" th:text="${#strings.isEmpty(t.category) ? '未分类' : t.category}">分类</span>
                         <h5 class="book-title" th:text="${t.name}">教材名称</h5>

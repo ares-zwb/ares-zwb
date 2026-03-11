@@ -7,6 +7,7 @@ import com.campus.textbook.repository.TextbookRepository;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,7 +15,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class TextbookService {
@@ -122,6 +125,21 @@ public class TextbookService {
         return status == null ? textbookRepository.findAll(pageable) : textbookRepository.findByStatus(status, pageable);
     }
 
+    public List<Long> resolveSelectedTextbookIds(Textbook.TextbookStatus status, boolean selectAll,
+                                                 List<Long> includedIds, List<Long> excludedIds) {
+        Set<Long> normalizedIncludedIds = normalizeIds(includedIds);
+        Set<Long> normalizedExcludedIds = normalizeIds(excludedIds);
+        if (selectAll) {
+            return textbookRepository.findAll(
+                            buildTextbookStatusSpecification(status, normalizedExcludedIds),
+                            Sort.by(Sort.Direction.ASC, "id"))
+                    .stream()
+                    .map(Textbook::getId)
+                    .toList();
+        }
+        return new ArrayList<>(normalizedIncludedIds);
+    }
+
     @Transactional
     public Textbook updateBySeller(Long id, User seller, BigDecimal price, Integer quantity, String description) {
         Textbook t = textbookRepository.findById(id).orElseThrow(() -> new RuntimeException("教材不存在"));
@@ -172,5 +190,31 @@ public class TextbookService {
 
     public record TextbookDto(String name, String author, String publisher, String isbn, String category,
                               String condition, BigDecimal price, Integer quantity, String description, String coverImage) {
+    }
+
+    private Specification<Textbook> buildTextbookStatusSpecification(Textbook.TextbookStatus status, Set<Long> excludedIds) {
+        return (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            if (status != null) {
+                predicates.add(cb.equal(root.get("status"), status));
+            }
+            if (excludedIds != null && !excludedIds.isEmpty()) {
+                predicates.add(cb.not(root.get("id").in(excludedIds)));
+            }
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+    }
+
+    private Set<Long> normalizeIds(List<Long> ids) {
+        Set<Long> normalized = new LinkedHashSet<>();
+        if (ids == null) {
+            return normalized;
+        }
+        for (Long id : ids) {
+            if (id != null && id > 0) {
+                normalized.add(id);
+            }
+        }
+        return normalized;
     }
 }

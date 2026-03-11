@@ -77,6 +77,14 @@ public class AdminController {
         }
     }
 
+    private Textbook.TextbookStatus parseTextbookStatus(String status) {
+        try {
+            return status != null && !status.isEmpty() ? Textbook.TextbookStatus.valueOf(status) : null;
+        } catch (IllegalArgumentException ignored) {
+            return null;
+        }
+    }
+
     private User getCurrentUser() {
         User user = SecurityUtils.getCurrentUser(userRepository);
         if (user == null) {
@@ -120,13 +128,7 @@ public class AdminController {
                             @RequestParam(defaultValue = "0") int page,
                             Model model) {
         getCurrentUser();
-        Textbook.TextbookStatus statusFilter = null;
-        try {
-            if (status != null && !status.isEmpty()) {
-                statusFilter = Textbook.TextbookStatus.valueOf(status);
-            }
-        } catch (IllegalArgumentException ignored) {
-        }
+        Textbook.TextbookStatus statusFilter = parseTextbookStatus(status);
         Page<Textbook> list = textbookService.findByStatus(statusFilter, PageRequest.of(normalizePage(page), 10));
         model.addAttribute("textbooks", list);
         model.addAttribute("statusFilter", status);
@@ -313,11 +315,65 @@ public class AdminController {
         try {
             Textbook.TextbookStatus textbookStatus = Textbook.TextbookStatus.valueOf(status);
             textbookService.audit(id, textbookStatus, remark);
+            redirectAttributes.addFlashAttribute("selectionReset", true);
             auditLogService.log(admin, "AUDIT_TEXTBOOK", "教材审核", "审核教材ID:" + id + " 结果:" + status, request);
             redirectAttributes.addFlashAttribute("success", "教材审核已更新");
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("error", "无效的审核状态");
         }
+        return "redirect:/admin/textbooks" + buildTextbookAdminQuery(statusFilter, page);
+    }
+
+    @PostMapping("/textbooks/batch")
+    public String batchAuditTextbooks(@RequestParam String action,
+                                      @RequestParam(defaultValue = "false") boolean selectAll,
+                                      @RequestParam(required = false) List<Long> includedIds,
+                                      @RequestParam(required = false) List<Long> excludedIds,
+                                      @RequestParam(required = false) String statusFilter,
+                                      @RequestParam(required = false) Integer page,
+                                      HttpServletRequest request,
+                                      RedirectAttributes redirectAttributes) {
+        User admin = getCurrentUser();
+        Textbook.TextbookStatus filter = parseTextbookStatus(statusFilter);
+        List<Long> targetTextbookIds = textbookService.resolveSelectedTextbookIds(filter, selectAll, includedIds, excludedIds);
+        if (targetTextbookIds.isEmpty()) {
+            redirectAttributes.addFlashAttribute("error", "请至少选择一本教材");
+            return "redirect:/admin/textbooks" + buildTextbookAdminQuery(statusFilter, page);
+        }
+
+        Textbook.TextbookStatus targetStatus;
+        String remark;
+        if ("approve".equalsIgnoreCase(action)) {
+            targetStatus = Textbook.TextbookStatus.APPROVED;
+            remark = "批量审核通过";
+        } else if ("reject".equalsIgnoreCase(action)) {
+            targetStatus = Textbook.TextbookStatus.REJECTED;
+            remark = "批量审核拒绝";
+        } else {
+            redirectAttributes.addFlashAttribute("error", "无效批量操作");
+            return "redirect:/admin/textbooks" + buildTextbookAdminQuery(statusFilter, page);
+        }
+
+        int success = 0;
+        List<String> skippedReasons = new ArrayList<>();
+        for (Long textbookId : targetTextbookIds) {
+            try {
+                textbookService.audit(textbookId, targetStatus, remark);
+                success++;
+            } catch (Exception e) {
+                skippedReasons.add(e.getMessage());
+            }
+        }
+
+        auditLogService.log(admin, "BATCH_AUDIT_TEXTBOOK", "教材审核", "批量操作:" + action + " 数量:" + success, request);
+        if (success == 0) {
+            redirectAttributes.addFlashAttribute("error", "批量审核未成功执行，请检查所选教材是否可用");
+        } else if (skippedReasons.isEmpty()) {
+            redirectAttributes.addFlashAttribute("success", "批量审核完成，成功处理 " + success + " 条记录");
+        } else {
+            redirectAttributes.addFlashAttribute("success", "批量审核完成，成功处理 " + success + " 条记录，部分教材已自动跳过");
+        }
+        redirectAttributes.addFlashAttribute("selectionReset", true);
         return "redirect:/admin/textbooks" + buildTextbookAdminQuery(statusFilter, page);
     }
 
