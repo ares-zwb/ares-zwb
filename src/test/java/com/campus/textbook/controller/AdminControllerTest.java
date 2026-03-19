@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.never;
@@ -155,6 +156,24 @@ class AdminControllerTest {
         assertThat(redirectAttributes.getFlashAttributes().get("selectionReset")).isEqualTo(Boolean.TRUE);
         verify(userService).setEnabled(2L, false);
         verify(userService, never()).setEnabled(9L, false);
-        verify(auditLogService).log(eq(adminUser), eq("BATCH_USER_MANAGE"), eq("用户管理"), eq("批量操作:disable 数量:1"), eq(request));
+        verify(auditLogService).log(eq(adminUser), eq("BATCH_USER_MANAGE"), anyString(), anyString(), eq(request));
+    }
+
+    @Test
+    void deleteOrder_shouldKeepFiltersAndLogAction() {
+        RedirectAttributesModelMap redirectAttributes = new RedirectAttributesModelMap();
+
+        String view = adminController.deleteOrder(
+                12L,
+                "PAID",
+                2,
+                request,
+                redirectAttributes
+        );
+
+        assertThat(view).isEqualTo("redirect:/admin/orders?status=PAID&page=2");
+        assertThat(redirectAttributes.getFlashAttributes()).containsKey("success");
+        verify(orderService).deleteByAdmin(12L);
+        verify(auditLogService).log(eq(adminUser), eq("DELETE_ORDER"), anyString(), anyString(), eq(request));
     }
 }

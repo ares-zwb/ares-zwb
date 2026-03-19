@@ -6,75 +6,534 @@
 </head>
 <body>
 <div th:fragment="content">
+    <style>
+        .admin-orders-shell {
+            display: grid;
+            gap: 1.25rem;
+        }
+
+        .admin-orders-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.1rem;
+            border-radius: 24px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(246, 241, 235, 0.88));
+            border: 1px solid rgba(18, 32, 51, 0.06);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .admin-orders-filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+        }
+
+        .admin-orders-summary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.55rem 0.9rem;
+            border-radius: 999px;
+            background: rgba(121, 173, 219, 0.12);
+            color: var(--primary-strong);
+            font-weight: 700;
+        }
+
+        .admin-order-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .admin-order-card {
+            display: grid;
+            grid-template-columns: minmax(150px, 176px) minmax(0, 1fr);
+            gap: 1.1rem;
+            padding: 1.2rem;
+            border-radius: 28px;
+            border: 1px solid rgba(18, 32, 51, 0.06);
+            background:
+                linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(246, 241, 234, 0.92)),
+                radial-gradient(circle at top right, rgba(121, 173, 219, 0.12), transparent 28%);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .admin-order-cover-stage {
+            position: relative;
+            min-height: 220px;
+            padding: 1rem;
+            border-radius: 24px;
+            overflow: hidden;
+            background:
+                linear-gradient(150deg, rgba(121, 173, 219, 0.16), rgba(255, 255, 255, 0.88)),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(244, 236, 226, 0.92));
+        }
+
+        .admin-order-cover-stage::after {
+            content: "";
+            position: absolute;
+            inset: auto -18px -42px auto;
+            width: 130px;
+            height: 130px;
+            border-radius: 999px;
+            background: rgba(201, 119, 76, 0.14);
+            filter: blur(2px);
+        }
+
+        .admin-order-cover-stack {
+            position: relative;
+            height: 168px;
+        }
+
+        .admin-order-cover {
+            position: absolute;
+            top: 0;
+            width: 90px;
+            aspect-ratio: 5 / 6.7;
+            object-fit: cover;
+            border-radius: 18px;
+            box-shadow: 0 18px 28px rgba(42, 31, 17, 0.18);
+            border: 3px solid rgba(255, 255, 255, 0.9);
+            background: #fff;
+        }
+
+        .admin-order-cover--0 { left: 0; z-index: 3; transform: rotate(-8deg); }
+        .admin-order-cover--1 { left: 40px; top: 18px; z-index: 2; transform: rotate(-1deg); }
+        .admin-order-cover--2 { left: 78px; top: 38px; z-index: 1; transform: rotate(8deg); }
+
+        .admin-order-cover-placeholder {
+            display: grid;
+            place-items: center;
+            width: 100%;
+            height: 168px;
+            border-radius: 22px;
+            border: 1px dashed rgba(18, 32, 51, 0.12);
+            color: var(--muted);
+            background: rgba(255, 255, 255, 0.72);
+        }
+
+        .admin-order-cover-placeholder i {
+            font-size: 2rem;
+            color: var(--primary);
+        }
+
+        .admin-order-cover-caption {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            gap: 0.35rem;
+            margin-top: 0.85rem;
+        }
+
+        .admin-order-cover-caption strong {
+            font-weight: 800;
+        }
+
+        .admin-order-cover-caption span {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .admin-order-main {
+            display: grid;
+            gap: 1rem;
+            min-width: 0;
+        }
+
+        .admin-order-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.9rem;
+        }
+
+        .admin-order-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            margin-bottom: 0.55rem;
+            padding: 0.34rem 0.7rem;
+            border-radius: 999px;
+            background: rgba(121, 173, 219, 0.08);
+            color: var(--primary-strong);
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .admin-order-no {
+            margin: 0;
+            font-family: "Noto Serif SC", "Noto Sans SC", serif;
+            font-size: 1.28rem;
+            font-weight: 700;
+            line-height: 1.35;
+        }
+
+        .admin-order-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+        }
+
+        .admin-order-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.5rem 0.8rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(18, 32, 51, 0.08);
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .admin-order-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.6rem 0.95rem;
+            border-radius: 999px;
+            font-weight: 800;
+        }
+
+        .admin-order-status--pending {
+            background: var(--warning-soft);
+            color: #8a6212;
+        }
+
+        .admin-order-status--paid {
+            background: rgba(121, 173, 219, 0.16);
+            color: var(--primary-strong);
+        }
+
+        .admin-order-status--shipped {
+            background: rgba(93, 120, 255, 0.12);
+            color: #4d63cc;
+        }
+
+        .admin-order-status--completed {
+            background: var(--success-soft);
+            color: #2d7a52;
+        }
+
+        .admin-order-status--cancelled {
+            background: rgba(110, 107, 106, 0.14);
+            color: #655f5d;
+        }
+
+        .admin-order-topline {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .admin-order-total {
+            color: var(--accent);
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        .admin-order-remark {
+            padding: 0.9rem 1rem;
+            border-radius: 20px;
+            background: rgba(121, 173, 219, 0.08);
+            color: var(--text);
+        }
+
+        .admin-order-items {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .admin-order-item {
+            display: grid;
+            grid-template-columns: 64px minmax(0, 1fr) auto;
+            gap: 0.85rem;
+            align-items: center;
+            padding: 0.8rem;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid rgba(18, 32, 51, 0.06);
+        }
+
+        .admin-order-item img,
+        .admin-order-item-cover {
+            width: 64px;
+            height: 88px;
+            border-radius: 16px;
+            object-fit: cover;
+            background: rgba(121, 173, 219, 0.12);
+            box-shadow: 0 10px 22px rgba(77, 123, 163, 0.12);
+        }
+
+        .admin-order-item-cover {
+            display: grid;
+            place-items: center;
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .admin-order-item-main {
+            min-width: 0;
+        }
+
+        .admin-order-item-main a,
+        .admin-order-item-main strong {
+            display: block;
+            color: var(--text);
+            font-weight: 800;
+            line-height: 1.5;
+        }
+
+        .admin-order-item-main span {
+            display: block;
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-top: 0.2rem;
+        }
+
+        .admin-order-item-price {
+            text-align: right;
+            color: var(--accent);
+            font-weight: 800;
+        }
+
+        .admin-order-item-price small {
+            display: block;
+            color: var(--muted);
+            font-size: 0.78rem;
+            margin-bottom: 0.18rem;
+        }
+
+        .admin-order-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .admin-order-actions p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .admin-order-empty {
+            display: grid;
+            gap: 0.75rem;
+            place-items: center;
+            text-align: center;
+            padding: 3.2rem 1.5rem;
+            border-radius: 28px;
+            background: rgba(255, 255, 255, 0.86);
+            border: 1px solid rgba(18, 32, 51, 0.06);
+            box-shadow: var(--shadow-sm);
+            color: var(--muted);
+        }
+
+        .admin-order-empty i {
+            font-size: 2.3rem;
+            color: var(--primary);
+        }
+
+        @media (max-width: 991px) {
+            .admin-order-card {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-order-cover-stage {
+                min-height: 0;
+            }
+        }
+
+        @media (max-width: 575px) {
+            .admin-order-item {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-order-item img,
+            .admin-order-item-cover {
+                width: 78px;
+                height: 104px;
+            }
+
+            .admin-order-item-price {
+                text-align: left;
+            }
+        }
+    </style>
+
     <section class="page-header">
         <div>
             <h2>订单总览</h2>
-            <p>查看平台全部订单，并按状态快速筛选。</p>
+            <p>查看平台订单、按状态筛选，并直接删除无效或已结束的订单记录。</p>
         </div>
     </section>
 
-    <div class="d-flex flex-wrap gap-2 mt-4 mb-3">
-        <a th:href="@{/admin/orders}" class="btn btn-sm admin-btn"
-           th:classappend="${statusFilter == null} ? 'admin-btn--primary' : 'admin-btn--secondary'">全部</a>
-        <a th:href="@{/admin/orders(status='PENDING')}" class="btn btn-sm admin-btn"
-           th:classappend="${statusFilter == 'PENDING'} ? 'admin-btn--warning' : 'admin-btn--secondary'">待支付</a>
-        <a th:href="@{/admin/orders(status='PAID')}" class="btn btn-sm admin-btn"
-           th:classappend="${statusFilter == 'PAID'} ? 'admin-btn--primary' : 'admin-btn--secondary'">已支付</a>
-        <a th:href="@{/admin/orders(status='SHIPPED')}" class="btn btn-sm admin-btn"
-           th:classappend="${statusFilter == 'SHIPPED'} ? 'admin-btn--primary' : 'admin-btn--secondary'">已发货</a>
-        <a th:href="@{/admin/orders(status='COMPLETED')}" class="btn btn-sm admin-btn"
-           th:classappend="${statusFilter == 'COMPLETED'} ? 'admin-btn--success' : 'admin-btn--secondary'">已完成</a>
-        <a th:href="@{/admin/orders(status='CANCELLED')}" class="btn btn-sm admin-btn"
-           th:classappend="${statusFilter == 'CANCELLED'} ? 'admin-btn--danger' : 'admin-btn--secondary'">已取消</a>
-    </div>
+    <div class="admin-orders-shell">
+        <section class="admin-orders-toolbar">
+            <div class="admin-orders-filter-group">
+                <a th:href="@{/admin/orders}" class="btn btn-sm admin-btn"
+                   th:classappend="${statusFilter == null} ? 'admin-btn--primary' : 'admin-btn--secondary'">全部</a>
+                <a th:href="@{/admin/orders(status='PENDING')}" class="btn btn-sm admin-btn"
+                   th:classappend="${statusFilter == 'PENDING'} ? 'admin-btn--warning' : 'admin-btn--secondary'">待支付</a>
+                <a th:href="@{/admin/orders(status='PAID')}" class="btn btn-sm admin-btn"
+                   th:classappend="${statusFilter == 'PAID'} ? 'admin-btn--primary' : 'admin-btn--secondary'">已支付</a>
+                <a th:href="@{/admin/orders(status='SHIPPED')}" class="btn btn-sm admin-btn"
+                   th:classappend="${statusFilter == 'SHIPPED'} ? 'admin-btn--primary' : 'admin-btn--secondary'">已发货</a>
+                <a th:href="@{/admin/orders(status='COMPLETED')}" class="btn btn-sm admin-btn"
+                   th:classappend="${statusFilter == 'COMPLETED'} ? 'admin-btn--success' : 'admin-btn--secondary'">已完成</a>
+                <a th:href="@{/admin/orders(status='CANCELLED')}" class="btn btn-sm admin-btn"
+                   th:classappend="${statusFilter == 'CANCELLED'} ? 'admin-btn--danger' : 'admin-btn--secondary'">已取消</a>
+            </div>
+            <div class="admin-orders-summary">
+                <i class="bi bi-receipt-cutoff"></i>
+                <span th:text="${'本页共 ' + #lists.size(orders.content) + ' 笔订单'}">本页共 0 笔订单</span>
+            </div>
+        </section>
 
-    <div class="table-responsive">
-        <table class="table align-middle">
-            <thead>
-            <tr>
-                <th>订单号</th>
-                <th>买家</th>
-                <th>卖家</th>
-                <th>金额</th>
-                <th>状态</th>
-                <th>创建时间</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="o : ${orders.content}">
-                <td th:text="${o.orderNo}">-</td>
-                <td th:text="${o.buyer.realName} ?: ${o.buyer.username}">-</td>
-                <td th:text="${o.seller.realName} ?: ${o.seller.username}">-</td>
-                <td th:text="'¥' + ${o.totalAmount}">-</td>
-                <td>
-                    <span th:if="${o.status.name() == 'PENDING'}" class="badge bg-warning text-dark">待支付</span>
-                    <span th:if="${o.status.name() == 'PAID'}" class="badge bg-info text-dark">已支付</span>
-                    <span th:if="${o.status.name() == 'SHIPPED'}" class="badge bg-primary">已发货</span>
-                    <span th:if="${o.status.name() == 'COMPLETED'}" class="badge bg-success">已完成</span>
-                    <span th:if="${o.status.name() == 'CANCELLED'}" class="badge bg-secondary">已取消</span>
-                </td>
-                <td th:text="${#temporals.format(o.createTime, 'yyyy-MM-dd HH:mm')}">-</td>
-            </tr>
-            <tr th:if="${orders.isEmpty()}">
-                <td colspan="6" class="text-center text-muted py-4">当前筛选条件下没有订单。</td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
+        <section th:if="${orders.isEmpty()}" class="admin-order-empty">
+            <i class="bi bi-bag-x"></i>
+            <strong>当前筛选条件下没有订单</strong>
+            <span>可以切换状态筛选，或稍后再回来查看。</span>
+        </section>
 
-    <nav th:if="${orders.totalPages > 1}" class="mt-4">
-        <ul class="pagination justify-content-center">
-            <li class="page-item" th:classappend="${!orders.first} ? '' : 'disabled'">
-                <a class="page-link" th:href="@{/admin/orders(status=${statusFilter}, page=${T(java.lang.Math).max(orders.number - 1, 0)})}">上一页</a>
-            </li>
-            <li class="page-item disabled">
-                <span class="page-link">第 <span th:text="${orders.number + 1}">1</span> / <span th:text="${orders.totalPages}">1</span> 页</span>
-            </li>
-            <li class="page-item" th:classappend="${!orders.last} ? '' : 'disabled'">
-                <a class="page-link" th:href="@{/admin/orders(status=${statusFilter}, page=${T(java.lang.Math).min(orders.number + 1, orders.totalPages - 1)})}">下一页</a>
-            </li>
-        </ul>
-    </nav>
+        <section th:if="${!orders.isEmpty()}" class="admin-order-grid">
+            <article class="admin-order-card" th:each="o : ${orders.content}">
+                <div class="admin-order-cover-stage">
+                    <div class="admin-order-cover-stack" th:if="${!#lists.isEmpty(o.items)}">
+                        <th:block th:each="item, stat : ${o.items}">
+                            <th:block th:if="${stat.index < 3}">
+                                <img th:if="${item.textbook != null and item.textbook.coverImage != null and !#strings.isEmpty(item.textbook.coverImage)}"
+                                     th:src="${item.textbook.coverImage}"
+                                     th:alt="${item.textbook.name}"
+                                     class="admin-order-cover"
+                                     th:classappend="${' admin-order-cover--' + stat.index}"/>
+                                <div th:if="${item.textbook == null or item.textbook.coverImage == null or #strings.isEmpty(item.textbook.coverImage)}"
+                                     class="admin-order-cover admin-order-cover-placeholder"
+                                     th:classappend="${' admin-order-cover--' + stat.index}">
+                                    <i class="bi bi-book"></i>
+                                </div>
+                            </th:block>
+                        </th:block>
+                    </div>
+                    <div class="admin-order-cover-placeholder" th:if="${#lists.isEmpty(o.items)}">
+                        <div>
+                            <i class="bi bi-journal-bookmark"></i>
+                            <div class="mt-2">暂无教材明细</div>
+                        </div>
+                    </div>
+                    <div class="admin-order-cover-caption">
+                        <strong th:text="${#lists.size(o.items) + ' 本教材'}">0 本教材</strong>
+                        <span th:text="${o.seller.realName} ?: ${o.seller.username}">卖家</span>
+                    </div>
+                </div>
+
+                <div class="admin-order-main">
+                    <div class="admin-order-head">
+                        <div>
+                            <div class="admin-order-kicker">
+                                <i class="bi bi-upc-scan"></i>
+                                <span>Order Record</span>
+                            </div>
+                            <h3 class="admin-order-no" th:text="${o.orderNo}">ORD000000</h3>
+                        </div>
+                        <div>
+                            <span th:if="${o.status.name() == 'PENDING'}" class="admin-order-status admin-order-status--pending"><i class="bi bi-hourglass-split"></i>待支付</span>
+                            <span th:if="${o.status.name() == 'PAID'}" class="admin-order-status admin-order-status--paid"><i class="bi bi-credit-card-2-front"></i>已支付</span>
+                            <span th:if="${o.status.name() == 'SHIPPED'}" class="admin-order-status admin-order-status--shipped"><i class="bi bi-truck"></i>已发货</span>
+                            <span th:if="${o.status.name() == 'COMPLETED'}" class="admin-order-status admin-order-status--completed"><i class="bi bi-patch-check"></i>已完成</span>
+                            <span th:if="${o.status.name() == 'CANCELLED'}" class="admin-order-status admin-order-status--cancelled"><i class="bi bi-x-circle"></i>已取消</span>
+                        </div>
+                    </div>
+
+                    <div class="admin-order-topline">
+                        <div class="admin-order-meta">
+                            <span class="admin-order-chip"><i class="bi bi-person"></i><span th:text="${'买家：' + (o.buyer.realName != null ? o.buyer.realName : o.buyer.username)}">买家</span></span>
+                            <span class="admin-order-chip"><i class="bi bi-shop"></i><span th:text="${'卖家：' + (o.seller.realName != null ? o.seller.realName : o.seller.username)}">卖家</span></span>
+                            <span class="admin-order-chip"><i class="bi bi-clock-history"></i><span th:text="${#temporals.format(o.createTime, 'yyyy-MM-dd HH:mm')}">时间</span></span>
+                        </div>
+                        <div class="admin-order-total" th:text="${'¥' + o.totalAmount}">¥0.00</div>
+                    </div>
+
+                    <div class="admin-order-meta">
+                        <span class="admin-order-chip" th:if="${o.deliveryAddress != null and !#strings.isEmpty(o.deliveryAddress)}">
+                            <i class="bi bi-geo-alt"></i>
+                            <span th:text="${o.deliveryAddress}">配送地址</span>
+                        </span>
+                        <span class="admin-order-chip" th:if="${o.contactPhone != null and !#strings.isEmpty(o.contactPhone)}">
+                            <i class="bi bi-telephone"></i>
+                            <span th:text="${o.contactPhone}">联系电话</span>
+                        </span>
+                    </div>
+
+                    <div class="admin-order-remark" th:if="${o.remark != null and !#strings.isEmpty(o.remark)}" th:text="${o.remark}">
+                        备注
+                    </div>
+
+                    <div class="admin-order-items">
+                        <div class="admin-order-item" th:each="item : ${o.items}">
+                            <img th:if="${item.textbook != null and item.textbook.coverImage != null and !#strings.isEmpty(item.textbook.coverImage)}"
+                                 th:src="${item.textbook.coverImage}"
+                                 th:alt="${item.textbook.name}"/>
+                            <div th:if="${item.textbook == null or item.textbook.coverImage == null or #strings.isEmpty(item.textbook.coverImage)}"
+                                 class="admin-order-item-cover">
+                                <i class="bi bi-book"></i>
+                            </div>
+
+                            <div class="admin-order-item-main">
+                                <a th:if="${item.textbook != null}"
+                                   th:href="@{/textbook/detail/{id}(id=${item.textbook.id})}"
+                                   th:text="${item.textbook.name}">教材名称</a>
+                                <strong th:if="${item.textbook == null}">教材已删除</strong>
+                                <span th:text="${item.textbook != null and item.textbook.author != null and !#strings.isEmpty(item.textbook.author) ? item.textbook.author : '作者信息暂缺'}">作者</span>
+                                <span th:text="${'数量 × ' + item.quantity}">数量</span>
+                            </div>
+
+                            <div class="admin-order-item-price">
+                                <small th:text="${'单价 ¥' + item.price}">单价</small>
+                                <span th:text="${'¥' + item.subtotal}">¥0.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="admin-order-actions">
+                        <p>删除后将移除该订单记录；未完成订单会自动回补库存。</p>
+                        <form th:action="@{/admin/orders/{id}/delete(id=${o.id}, status=${statusFilter}, page=${orders.number})}"
+                              method="post"
+                              onsubmit="return confirm('确认删除该订单？此操作不可撤销。');">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <button type="submit" class="btn admin-btn admin-btn--danger">
+                                <i class="bi bi-trash3 me-1"></i>删除订单
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <nav th:if="${orders.totalPages > 1}" class="mt-1">
+            <ul class="pagination justify-content-center">
+                <li class="page-item" th:classappend="${!orders.first} ? '' : 'disabled'">
+                    <a class="page-link" th:href="@{/admin/orders(status=${statusFilter}, page=${T(java.lang.Math).max(orders.number - 1, 0)})}">上一页</a>
+                </li>
+                <li class="page-item disabled">
+                    <span class="page-link">第 <span th:text="${orders.number + 1}">1</span> / <span th:text="${orders.totalPages}">1</span> 页</span>
+                </li>
+                <li class="page-item" th:classappend="${!orders.last} ? '' : 'disabled'">
+                    <a class="page-link" th:href="@{/admin/orders(status=${statusFilter}, page=${T(java.lang.Math).min(orders.number + 1, orders.totalPages - 1)})}">下一页</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
 </div>
 </body>
 </html>

@@ -1,0 +1,257 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout-modern :: layout(~{::content})}">
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="${store.storeName} + ' - 店铺信息'">店铺信息</title>
+</head>
+<body>
+<div th:fragment="content">
+    <style>
+        .store-hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.8fr);
+            gap: 1.2rem;
+        }
+
+        .store-brand-panel,
+        .store-side-panel {
+            min-height: 100%;
+        }
+
+        .store-brand-panel {
+            padding: 1.8rem;
+            background:
+                linear-gradient(135deg, rgba(121, 173, 219, 0.96), rgba(93, 149, 200, 0.92)),
+                radial-gradient(circle at top right, rgba(255, 255, 255, 0.22), transparent 30%);
+            color: #fff;
+        }
+
+        .store-brand-top {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .store-logo,
+        .store-logo-placeholder {
+            width: 5rem;
+            height: 5rem;
+            border-radius: 22px;
+            flex: 0 0 auto;
+        }
+
+        .store-logo {
+            object-fit: cover;
+            border: 1px solid rgba(255, 255, 255, 0.48);
+        }
+
+        .store-logo-placeholder {
+            display: grid;
+            place-items: center;
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+            font-size: 1.6rem;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+        }
+
+        .store-brand-panel p,
+        .store-brand-panel .text-white-soft {
+            color: rgba(255, 255, 255, 0.82);
+        }
+
+        .store-stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.9rem;
+            margin-top: 1.2rem;
+        }
+
+        .store-stat-card {
+            padding: 0.95rem 1rem;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .store-stat-card strong {
+            display: block;
+            font-size: 1.2rem;
+        }
+
+        .store-side-panel {
+            padding: 1.5rem;
+        }
+
+        .store-info-list {
+            display: grid;
+            gap: 0.8rem;
+        }
+
+        .store-info-item {
+            display: flex;
+            gap: 0.85rem;
+            align-items: flex-start;
+            padding: 0.9rem 0.95rem;
+            border-radius: 18px;
+            background: rgba(121, 173, 219, 0.08);
+        }
+
+        .store-info-item i {
+            color: var(--primary-strong);
+        }
+
+        .store-book-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+        }
+
+        .store-book-card {
+            height: 100%;
+        }
+
+        .store-book-cover {
+            aspect-ratio: 4 / 5;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+            background: rgba(121, 173, 219, 0.1);
+        }
+
+        .store-book-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        @media (max-width: 991px) {
+            .store-hero {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <a href="/textbook/list" class="small text-muted"><i class="bi bi-arrow-left me-1"></i>返回教材广场</a>
+            <h2 class="mt-2 mb-1" th:text="${store.storeName}">店铺名称</h2>
+            <p class="text-muted mb-0">查看商家店铺资料与在售教材。</p>
+        </div>
+    </div>
+
+    <section class="store-hero mb-4">
+        <div class="glass-panel store-brand-panel">
+            <div class="store-brand-top">
+                <img th:if="${!#strings.isEmpty(store.logo)}" class="store-logo" th:src="${store.logo}" th:alt="${store.storeName}"/>
+                <div th:if="${#strings.isEmpty(store.logo)}" class="store-logo-placeholder">
+                    <i class="bi bi-shop"></i>
+                </div>
+                <div>
+                    <div class="badge-soft mb-2">商家店铺</div>
+                    <h3 class="mb-1" th:text="${store.storeName}">店铺名称</h3>
+                    <div class="text-white-soft" th:text="${store.merchant.realName} ?: ${store.merchant.username}">商家名称</div>
+                </div>
+            </div>
+
+            <p class="mb-0" th:text="${#strings.isEmpty(store.description) ? '店铺暂未补充介绍。' : store.description}">店铺描述</p>
+
+            <div class="store-stat-grid">
+                <div class="store-stat-card">
+                    <strong th:text="${textbooks.totalElements}">0</strong>
+                    <span>在售教材</span>
+                </div>
+                <div class="store-stat-card">
+                    <strong th:text="${#temporals.format(store.createTime, 'yyyy-MM-dd')}">2026-01-01</strong>
+                    <span>开店时间</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card store-side-panel">
+            <div class="card-body p-0">
+                <h5 class="mb-3">店铺信息</h5>
+                <div class="store-info-list">
+                    <div class="store-info-item">
+                        <i class="bi bi-geo-alt"></i>
+                        <div>
+                            <div class="fw-semibold">地址</div>
+                            <div class="text-muted" th:text="${#strings.isEmpty(store.address) ? '暂无地址信息' : store.address}">地址</div>
+                        </div>
+                    </div>
+                    <div class="store-info-item">
+                        <i class="bi bi-telephone"></i>
+                        <div>
+                            <div class="fw-semibold">联系电话</div>
+                            <div class="text-muted" th:text="${#strings.isEmpty(store.contactPhone) ? '暂无联系电话' : store.contactPhone}">电话</div>
+                        </div>
+                    </div>
+                    <div class="store-info-item">
+                        <i class="bi bi-person-badge"></i>
+                        <div>
+                            <div class="fw-semibold">商家</div>
+                            <div class="text-muted" th:text="${store.merchant.realName} ?: ${store.merchant.username}">商家</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2 mt-4" th:if="${currentUser != null and currentUser.id != store.merchant.id}">
+                    <a sec:authorize="hasRole('STUDENT')" th:href="@{/student/messages(withUser=${store.merchant.id})}" class="btn btn-outline-primary">联系商家</a>
+                    <a sec:authorize="hasRole('MERCHANT')" th:href="@{/merchant/messages(withUser=${store.merchant.id})}" class="btn btn-outline-primary">联系商家</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div>
+                    <h5 class="mb-1">在售教材</h5>
+                    <p class="text-muted mb-0">当前店铺上架中的教材。</p>
+                </div>
+            </div>
+
+            <div class="store-book-grid" th:if="${!#lists.isEmpty(textbooks.content)}">
+                <article class="card store-book-card" th:each="t : ${textbooks.content}">
+                    <div class="card-body d-flex flex-column">
+                        <a class="store-book-cover" th:href="@{/textbook/detail/{id}(id=${t.id})}">
+                            <img th:src="${#strings.isEmpty(t.coverImage)} ? @{/images/textbooks/{id}.svg(id=${t.id})} : ${t.coverImage}"
+                                 th:alt="${t.name}"
+                                 loading="lazy"/>
+                        </a>
+                        <span class="book-eyebrow" th:text="${#strings.isEmpty(t.category) ? '未分类' : t.category}">分类</span>
+                        <h6 class="mt-2 mb-1" th:text="${t.name}">教材名称</h6>
+                        <p class="text-muted small mb-3" th:text="${#strings.isEmpty(t.author) ? '作者待补充' : t.author}">作者</p>
+                        <div class="d-flex justify-content-between align-items-center mt-auto gap-2">
+                            <span class="price-tag" th:text="'¥' + ${t.price}">¥0.00</span>
+                            <a class="btn btn-outline-primary btn-sm" th:href="@{/textbook/detail/{id}(id=${t.id})}">查看详情</a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+            <div th:if="${#lists.isEmpty(textbooks.content)}" class="text-center text-muted py-5">
+                当前店铺暂无在售教材。
+            </div>
+
+            <nav th:if="${textbooks.totalPages > 1}" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item" th:classappend="${!textbooks.first} ? '' : 'disabled'">
+                        <a class="page-link" th:href="@{/store/{merchantId}(merchantId=${store.merchant.id}, page=${T(java.lang.Math).max(textbooks.number - 1, 0)})}">上一页</a>
+                    </li>
+                    <li class="page-item disabled">
+                        <span class="page-link">第 <span th:text="${textbooks.number + 1}">1</span> / <span th:text="${textbooks.totalPages}">1</span> 页</span>
+                    </li>
+                    <li class="page-item" th:classappend="${!textbooks.last} ? '' : 'disabled'">
+                        <a class="page-link" th:href="@{/store/{merchantId}(merchantId=${store.merchant.id}, page=${T(java.lang.Math).min(textbooks.number + 1, textbooks.totalPages - 1)})}">下一页</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </section>
+</div>
+</body>
+</html>

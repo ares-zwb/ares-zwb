@@ -19,6 +19,10 @@ public class StoreService {
         return storeRepository.findByMerchant(merchant).orElse(null);
     }
 
+    public Store getByMerchantId(Long merchantId) {
+        return storeRepository.findByMerchantId(merchantId).orElse(null);
+    }
+
     @Transactional
     public Store createOrUpdate(User merchant, String storeName, String description, String address, String contactPhone, String logo) {
         Store store = storeRepository.findByMerchant(merchant).orElse(new Store());

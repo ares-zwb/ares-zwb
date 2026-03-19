@@ -4,13 +4,16 @@ import com.campus.textbook.entity.*;
 import com.campus.textbook.repository.OrderRepository;
 import com.campus.textbook.repository.TextbookRepository;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -30,6 +33,13 @@ public class OrderService {
 
     public Order getByOrderNo(String orderNo) {
         return orderRepository.findByOrderNo(orderNo).orElse(null);
+    }
+
+    public Page<Order> findAdminOrders(Order.OrderStatus status, Pageable pageable) {
+        Page<Order> page = status != null
+                ? orderRepository.findAllByStatus(status, pageable)
+                : orderRepository.findAll(pageable);
+        return hydrateOrderItems(page, pageable);
     }
 
     @Transactional
@@ -108,34 +118,75 @@ public class OrderService {
         if (order.getStatus() != Order.OrderStatus.PENDING) {
             throw new RuntimeException("只能取消待付款订单");
         }
+        restoreReservedInventory(order);
+        order.setStatus(Order.OrderStatus.CANCELLED);
+        return orderRepository.save(order);
+    }
+
+    @Transactional
+    public void deleteByAdmin(Long orderId) {
+        Order order = orderRepository.findById(orderId).orElseThrow(() -> new RuntimeException("订单不存在"));
+        if (shouldRestoreInventoryBeforeDelete(order.getStatus())) {
+            restoreReservedInventory(order);
+        }
+        orderRepository.delete(order);
+    }
+
+    public Page<Order> findByBuyer(User buyer, Order.OrderStatus status, Pageable pageable) {
+        Page<Order> page = status != null
+                ? orderRepository.findByBuyerAndStatus(buyer, status, pageable)
+                : orderRepository.findByBuyer(buyer, pageable);
+        return hydrateOrderItems(page, pageable);
+    }
+
+    public Page<Order> findBySeller(User seller, Order.OrderStatus status, Pageable pageable) {
+        Page<Order> page = status != null
+                ? orderRepository.findBySellerAndStatus(seller, status, pageable)
+                : orderRepository.findBySeller(seller, pageable);
+        return hydrateOrderItems(page, pageable);
+    }
+
+    public BigDecimal getSellerRevenue(User seller) {
+        return orderRepository.sumAmountBySellerAndStatus(seller, Order.OrderStatus.COMPLETED);
+    }
+
+    private Page<Order> hydrateOrderItems(Page<Order> page, Pageable pageable) {
+        if (page.isEmpty()) {
+            return page;
+        }
+
+        List<Long> orderIds = page.getContent().stream()
+                .map(Order::getId)
+                .toList();
+        Map<Long, Order> hydratedOrderMap = new HashMap<>();
+        for (Order order : orderRepository.findAllWithItemsByIdIn(orderIds)) {
+            hydratedOrderMap.put(order.getId(), order);
+        }
+
+        List<Order> hydratedOrders = page.getContent().stream()
+                .map(order -> hydratedOrderMap.getOrDefault(order.getId(), order))
+                .toList();
+        return new PageImpl<>(hydratedOrders, pageable, page.getTotalElements());
+    }
+
+    private boolean shouldRestoreInventoryBeforeDelete(Order.OrderStatus status) {
+        return status == Order.OrderStatus.PENDING
+                || status == Order.OrderStatus.PAID
+                || status == Order.OrderStatus.SHIPPED;
+    }
+
+    private void restoreReservedInventory(Order order) {
         for (OrderItem item : order.getItems()) {
             Textbook tb = item.getTextbook();
+            if (tb == null) {
+                continue;
+            }
             tb.setQuantity(tb.getQuantity() + item.getQuantity());
             if (tb.getStatus() == Textbook.TextbookStatus.SOLD_OUT) {
                 tb.setStatus(Textbook.TextbookStatus.APPROVED);
             }
             textbookRepository.save(tb);
         }
-        order.setStatus(Order.OrderStatus.CANCELLED);
-        return orderRepository.save(order);
-    }
-
-    public Page<Order> findByBuyer(User buyer, Order.OrderStatus status, Pageable pageable) {
-        if (status != null) {
-            return orderRepository.findByBuyerAndStatus(buyer, status, pageable);
-        }
-        return orderRepository.findByBuyer(buyer, pageable);
-    }
-
-    public Page<Order> findBySeller(User seller, Order.OrderStatus status, Pageable pageable) {
-        if (status != null) {
-            return orderRepository.findBySellerAndStatus(seller, status, pageable);
-        }
-        return orderRepository.findBySeller(seller, pageable);
-    }
-
-    public BigDecimal getSellerRevenue(User seller) {
-        return orderRepository.sumAmountBySellerAndStatus(seller, Order.OrderStatus.COMPLETED);
     }
 
     public record OrderItemDto(Long textbookId, Integer quantity) {}

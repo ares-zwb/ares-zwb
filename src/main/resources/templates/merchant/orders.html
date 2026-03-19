@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout-modern :: layout(~{::content})}">
 <head>
     <meta charset="UTF-8"/>
@@ -6,58 +6,483 @@
 </head>
 <body>
 <div th:fragment="content">
+    <style>
+        .order-shell {
+            display: grid;
+            gap: 1.2rem;
+        }
+
+        .order-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.1rem;
+            border-radius: 24px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(246, 241, 235, 0.88));
+            border: 1px solid rgba(18, 32, 51, 0.06);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .order-filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+        }
+
+        .order-summary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.55rem 0.9rem;
+            border-radius: 999px;
+            background: rgba(121, 173, 219, 0.12);
+            color: var(--primary-strong);
+            font-weight: 700;
+        }
+
+        .order-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .order-card {
+            display: grid;
+            grid-template-columns: minmax(150px, 176px) minmax(0, 1fr);
+            gap: 1.1rem;
+            padding: 1.2rem;
+            border-radius: 28px;
+            border: 1px solid rgba(18, 32, 51, 0.06);
+            background:
+                linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(246, 241, 234, 0.92)),
+                radial-gradient(circle at top right, rgba(121, 173, 219, 0.12), transparent 28%);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .order-cover-stage {
+            position: relative;
+            min-height: 220px;
+            padding: 1rem;
+            border-radius: 24px;
+            overflow: hidden;
+            background:
+                linear-gradient(150deg, rgba(121, 173, 219, 0.16), rgba(255, 255, 255, 0.88)),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(244, 236, 226, 0.92));
+        }
+
+        .order-cover-stage::after {
+            content: "";
+            position: absolute;
+            inset: auto -18px -42px auto;
+            width: 130px;
+            height: 130px;
+            border-radius: 999px;
+            background: rgba(201, 119, 76, 0.14);
+        }
+
+        .order-cover-stack {
+            position: relative;
+            height: 168px;
+        }
+
+        .order-cover {
+            position: absolute;
+            top: 0;
+            width: 90px;
+            aspect-ratio: 5 / 6.7;
+            object-fit: cover;
+            border-radius: 18px;
+            box-shadow: 0 18px 28px rgba(42, 31, 17, 0.18);
+            border: 3px solid rgba(255, 255, 255, 0.9);
+            background: #fff;
+        }
+
+        .order-cover--0 { left: 0; z-index: 3; transform: rotate(-8deg); }
+        .order-cover--1 { left: 40px; top: 18px; z-index: 2; transform: rotate(-1deg); }
+        .order-cover--2 { left: 78px; top: 38px; z-index: 1; transform: rotate(8deg); }
+
+        .order-cover-placeholder {
+            display: grid;
+            place-items: center;
+            width: 100%;
+            height: 168px;
+            border-radius: 22px;
+            border: 1px dashed rgba(18, 32, 51, 0.12);
+            color: var(--muted);
+            background: rgba(255, 255, 255, 0.72);
+        }
+
+        .order-cover-caption {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            gap: 0.35rem;
+            margin-top: 0.85rem;
+        }
+
+        .order-cover-caption strong {
+            font-weight: 800;
+        }
+
+        .order-cover-caption span {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .order-main {
+            display: grid;
+            gap: 1rem;
+            min-width: 0;
+        }
+
+        .order-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.9rem;
+        }
+
+        .order-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            margin-bottom: 0.55rem;
+            padding: 0.34rem 0.7rem;
+            border-radius: 999px;
+            background: rgba(121, 173, 219, 0.08);
+            color: var(--primary-strong);
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .order-no {
+            margin: 0;
+            font-family: "Noto Serif SC", "Noto Sans SC", serif;
+            font-size: 1.28rem;
+            font-weight: 700;
+            line-height: 1.35;
+        }
+
+        .order-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+        }
+
+        .order-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.5rem 0.8rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(18, 32, 51, 0.08);
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .order-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.6rem 0.95rem;
+            border-radius: 999px;
+            font-weight: 800;
+        }
+
+        .order-status--pending {
+            background: var(--warning-soft);
+            color: #8a6212;
+        }
+
+        .order-status--paid {
+            background: rgba(121, 173, 219, 0.16);
+            color: var(--primary-strong);
+        }
+
+        .order-status--shipped {
+            background: rgba(93, 120, 255, 0.12);
+            color: #4d63cc;
+        }
+
+        .order-status--completed {
+            background: var(--success-soft);
+            color: #2d7a52;
+        }
+
+        .order-topline {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.8rem;
+        }
+
+        .order-total {
+            color: var(--accent);
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .order-items {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .order-item {
+            display: grid;
+            grid-template-columns: 64px minmax(0, 1fr) auto;
+            gap: 0.85rem;
+            align-items: center;
+            padding: 0.8rem;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid rgba(18, 32, 51, 0.06);
+        }
+
+        .order-item img,
+        .order-item-cover {
+            width: 64px;
+            height: 88px;
+            border-radius: 16px;
+            object-fit: cover;
+            background: rgba(121, 173, 219, 0.12);
+            box-shadow: 0 10px 22px rgba(77, 123, 163, 0.12);
+        }
+
+        .order-item-cover {
+            display: grid;
+            place-items: center;
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .order-item-main {
+            min-width: 0;
+        }
+
+        .order-item-main a,
+        .order-item-main strong {
+            display: block;
+            color: var(--text);
+            font-weight: 800;
+            line-height: 1.5;
+        }
+
+        .order-item-main span {
+            display: block;
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-top: 0.2rem;
+        }
+
+        .order-item-price {
+            text-align: right;
+            color: var(--accent);
+            font-weight: 800;
+        }
+
+        .order-item-price small {
+            display: block;
+            color: var(--muted);
+            font-size: 0.78rem;
+            margin-bottom: 0.18rem;
+        }
+
+        .order-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .order-actions p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .order-empty {
+            display: grid;
+            gap: 0.75rem;
+            place-items: center;
+            text-align: center;
+            padding: 3.2rem 1.5rem;
+            border-radius: 28px;
+            background: rgba(255, 255, 255, 0.86);
+            border: 1px solid rgba(18, 32, 51, 0.06);
+            box-shadow: var(--shadow-sm);
+            color: var(--muted);
+        }
+
+        .order-empty i {
+            font-size: 2.3rem;
+            color: var(--primary);
+        }
+
+        @media (max-width: 991px) {
+            .order-card {
+                grid-template-columns: 1fr;
+            }
+
+            .order-cover-stage {
+                min-height: 0;
+            }
+        }
+
+        @media (max-width: 575px) {
+            .order-item {
+                grid-template-columns: 1fr;
+            }
+
+            .order-item img,
+            .order-item-cover {
+                width: 78px;
+                height: 104px;
+            }
+
+            .order-item-price {
+                text-align: left;
+            }
+        }
+    </style>
+
     <section class="page-header">
         <div>
             <h2>订单处理</h2>
-            <p>按状态处理商家端订单，完成发货和完结操作。</p>
+            <p>按状态处理商家端订单，直接查看教材封面与明细，完成发货和完结操作。</p>
         </div>
     </section>
 
-    <div class="d-flex flex-wrap gap-2 mt-4 mb-3">
-        <a th:href="@{/merchant/orders}" class="btn btn-sm" th:classappend="${statusFilter == null} ? 'btn-primary' : 'btn-outline-secondary'">全部</a>
-        <a th:href="@{/merchant/orders(status='PAID')}" class="btn btn-sm" th:classappend="${statusFilter == 'PAID'} ? 'btn-primary' : 'btn-outline-secondary'">已支付</a>
-        <a th:href="@{/merchant/orders(status='SHIPPED')}" class="btn btn-sm" th:classappend="${statusFilter == 'SHIPPED'} ? 'btn-primary' : 'btn-outline-secondary'">已发货</a>
-        <a th:href="@{/merchant/orders(status='COMPLETED')}" class="btn btn-sm" th:classappend="${statusFilter == 'COMPLETED'} ? 'btn-primary' : 'btn-outline-secondary'">已完成</a>
-    </div>
+    <div class="order-shell">
+        <section class="order-toolbar">
+            <div class="order-filter-group">
+                <a th:href="@{/merchant/orders}" class="btn btn-sm" th:classappend="${statusFilter == null} ? 'btn-primary' : 'btn-outline-secondary'">全部</a>
+                <a th:href="@{/merchant/orders(status='PAID')}" class="btn btn-sm" th:classappend="${statusFilter == 'PAID'} ? 'btn-primary' : 'btn-outline-secondary'">已支付</a>
+                <a th:href="@{/merchant/orders(status='SHIPPED')}" class="btn btn-sm" th:classappend="${statusFilter == 'SHIPPED'} ? 'btn-primary' : 'btn-outline-secondary'">已发货</a>
+                <a th:href="@{/merchant/orders(status='COMPLETED')}" class="btn btn-sm" th:classappend="${statusFilter == 'COMPLETED'} ? 'btn-primary' : 'btn-outline-secondary'">已完成</a>
+            </div>
+            <div class="order-summary">
+                <i class="bi bi-box-seam"></i>
+                <span th:text="${'本页共 ' + #lists.size(orders.content) + ' 笔订单'}">本页共 0 笔订单</span>
+            </div>
+        </section>
 
-    <div class="table-responsive">
-        <table class="table align-middle">
-            <thead><tr><th>订单号</th><th>买家</th><th>金额</th><th>状态</th><th>时间</th><th>操作</th></tr></thead>
-            <tbody>
-            <tr th:each="o : ${orders.content}">
-                <td th:text="${o.orderNo}">-</td>
-                <td th:text="${o.buyer.realName} ?: ${o.buyer.username}">-</td>
-                <td th:text="'¥' + ${o.totalAmount}">-</td>
-                <td>
-                    <span th:if="${o.status.name() == 'PENDING'}" class="badge bg-warning text-dark">待支付</span>
-                    <span th:if="${o.status.name() == 'PAID'}" class="badge bg-info text-dark">已支付</span>
-                    <span th:if="${o.status.name() == 'SHIPPED'}" class="badge bg-primary">已发货</span>
-                    <span th:if="${o.status.name() == 'COMPLETED'}" class="badge bg-success">已完成</span>
-                </td>
-                <td th:text="${#temporals.format(o.createTime, 'yyyy-MM-dd HH:mm')}">-</td>
-                <td>
-                    <div class="d-flex gap-2 flex-wrap">
-                        <form th:if="${o.status.name() == 'PAID'}" th:action="@{/merchant/order/{id}/ship(id=${o.id}, status=${statusFilter}, page=${orders.number})}" method="post">
-                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                            <button type="submit" class="btn btn-sm btn-outline-primary">标记发货</button>
-                        </form>
-                        <form th:if="${o.status.name() == 'PAID' or o.status.name() == 'SHIPPED'}" th:action="@{/merchant/order/{id}/complete(id=${o.id}, status=${statusFilter}, page=${orders.number})}" method="post">
-                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                            <button type="submit" class="btn btn-sm btn-success">完成订单</button>
-                        </form>
+        <section th:if="${orders.isEmpty()}" class="order-empty">
+            <i class="bi bi-inboxes"></i>
+            <strong>当前筛选下没有订单</strong>
+            <span>切换订单状态后再查看，或等待新的付款订单进入列表。</span>
+        </section>
+
+        <section th:if="${!orders.isEmpty()}" class="order-grid">
+            <article class="order-card" th:each="o : ${orders.content}">
+                <div class="order-cover-stage">
+                    <div class="order-cover-stack" th:if="${!#lists.isEmpty(o.items)}">
+                        <th:block th:each="item, stat : ${o.items}">
+                            <th:block th:if="${stat.index < 3}">
+                                <img th:if="${item.textbook != null and item.textbook.coverImage != null and !#strings.isEmpty(item.textbook.coverImage)}"
+                                     th:src="${item.textbook.coverImage}"
+                                     th:alt="${item.textbook.name}"
+                                     class="order-cover"
+                                     th:classappend="${' order-cover--' + stat.index}"/>
+                                <div th:if="${item.textbook == null or item.textbook.coverImage == null or #strings.isEmpty(item.textbook.coverImage)}"
+                                     class="order-cover order-cover-placeholder"
+                                     th:classappend="${' order-cover--' + stat.index}">
+                                    <i class="bi bi-book"></i>
+                                </div>
+                            </th:block>
+                        </th:block>
                     </div>
-                </td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
+                    <div class="order-cover-placeholder" th:if="${#lists.isEmpty(o.items)}">
+                        <i class="bi bi-journal-bookmark"></i>
+                    </div>
+                    <div class="order-cover-caption">
+                        <strong th:text="${#lists.size(o.items) + ' 本教材'}">0 本教材</strong>
+                        <span th:text="${o.buyer.realName} ?: ${o.buyer.username}">买家</span>
+                    </div>
+                </div>
 
-    <nav th:if="${orders.totalPages > 1}" class="mt-4">
-        <ul class="pagination justify-content-center">
-            <li class="page-item" th:classappend="${!orders.first} ? '' : 'disabled'"><a class="page-link" th:href="@{/merchant/orders(status=${statusFilter}, page=${orders.number - 1})}">上一页</a></li>
-            <li class="page-item" th:classappend="${!orders.last} ? '' : 'disabled'"><a class="page-link" th:href="@{/merchant/orders(status=${statusFilter}, page=${orders.number + 1})}">下一页</a></li>
-        </ul>
-    </nav>
+                <div class="order-main">
+                    <div class="order-head">
+                        <div>
+                            <div class="order-kicker">
+                                <i class="bi bi-upc-scan"></i>
+                                <span>Merchant Order</span>
+                            </div>
+                            <h3 class="order-no" th:text="${o.orderNo}">ORD000000</h3>
+                        </div>
+                        <div>
+                            <span th:if="${o.status.name() == 'PENDING'}" class="order-status order-status--pending"><i class="bi bi-hourglass-split"></i>待支付</span>
+                            <span th:if="${o.status.name() == 'PAID'}" class="order-status order-status--paid"><i class="bi bi-credit-card-2-front"></i>已支付</span>
+                            <span th:if="${o.status.name() == 'SHIPPED'}" class="order-status order-status--shipped"><i class="bi bi-truck"></i>已发货</span>
+                            <span th:if="${o.status.name() == 'COMPLETED'}" class="order-status order-status--completed"><i class="bi bi-patch-check"></i>已完成</span>
+                        </div>
+                    </div>
+
+                    <div class="order-topline">
+                        <div class="order-meta">
+                            <span class="order-chip"><i class="bi bi-person"></i><span th:text="${'买家：' + (o.buyer.realName != null ? o.buyer.realName : o.buyer.username)}">买家</span></span>
+                            <span class="order-chip"><i class="bi bi-clock-history"></i><span th:text="${#temporals.format(o.createTime, 'yyyy-MM-dd HH:mm')}">时间</span></span>
+                            <span class="order-chip" th:if="${o.contactPhone != null and !#strings.isEmpty(o.contactPhone)}"><i class="bi bi-telephone"></i><span th:text="${o.contactPhone}">电话</span></span>
+                        </div>
+                        <div class="order-total" th:text="${'¥' + o.totalAmount}">¥0.00</div>
+                    </div>
+
+                    <div class="order-items">
+                        <div class="order-item" th:each="item : ${o.items}">
+                            <img th:if="${item.textbook != null and item.textbook.coverImage != null and !#strings.isEmpty(item.textbook.coverImage)}"
+                                 th:src="${item.textbook.coverImage}"
+                                 th:alt="${item.textbook.name}"/>
+                            <div th:if="${item.textbook == null or item.textbook.coverImage == null or #strings.isEmpty(item.textbook.coverImage)}"
+                                 class="order-item-cover">
+                                <i class="bi bi-book"></i>
+                            </div>
+
+                            <div class="order-item-main">
+                                <a th:if="${item.textbook != null}"
+                                   th:href="@{/textbook/detail/{id}(id=${item.textbook.id})}"
+                                   th:text="${item.textbook.name}">教材名称</a>
+                                <strong th:if="${item.textbook == null}">教材已删除</strong>
+                                <span th:text="${item.textbook != null and item.textbook.author != null and !#strings.isEmpty(item.textbook.author) ? item.textbook.author : '作者信息暂缺'}">作者</span>
+                                <span th:text="${'数量 × ' + item.quantity}">数量</span>
+                            </div>
+
+                            <div class="order-item-price">
+                                <small th:text="${'单价 ¥' + item.price}">单价</small>
+                                <span th:text="${'¥' + item.subtotal}">¥0.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="order-actions">
+                        <p th:text="${o.deliveryAddress != null and !#strings.isEmpty(o.deliveryAddress) ? '收货地址：' + o.deliveryAddress : '请按订单状态及时发货并更新进度。'}">操作提示</p>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <form th:if="${o.status.name() == 'PAID'}" th:action="@{/merchant/order/{id}/ship(id=${o.id}, status=${statusFilter}, page=${orders.number})}" method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                <button type="submit" class="btn btn-outline-primary">标记发货</button>
+                            </form>
+                            <form th:if="${o.status.name() == 'PAID' or o.status.name() == 'SHIPPED'}" th:action="@{/merchant/order/{id}/complete(id=${o.id}, status=${statusFilter}, page=${orders.number})}" method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                <button type="submit" class="btn btn-success">完成订单</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <nav th:if="${orders.totalPages > 1}" class="mt-1">
+            <ul class="pagination justify-content-center">
+                <li class="page-item" th:classappend="${!orders.first} ? '' : 'disabled'"><a class="page-link" th:href="@{/merchant/orders(status=${statusFilter}, page=${orders.number - 1})}">上一页</a></li>
+                <li class="page-item" th:classappend="${!orders.last} ? '' : 'disabled'"><a class="page-link" th:href="@{/merchant/orders(status=${statusFilter}, page=${orders.number + 1})}">下一页</a></li>
+            </ul>
+        </nav>
+    </div>
 </div>
 </body>
 </html>

@@ -85,6 +85,14 @@ public class AdminController {
         }
     }
 
+    private Order.OrderStatus parseOrderStatus(String status) {
+        try {
+            return status != null && !status.isEmpty() ? Order.OrderStatus.valueOf(status) : null;
+        } catch (IllegalArgumentException ignored) {
+            return null;
+        }
+    }
+
     private User getCurrentUser() {
         User user = SecurityUtils.getCurrentUser(userRepository);
         if (user == null) {
@@ -140,19 +148,28 @@ public class AdminController {
                          @RequestParam(defaultValue = "0") int page,
                          Model model) {
         getCurrentUser();
-        Order.OrderStatus statusFilter = null;
-        try {
-            if (status != null && !status.isEmpty()) {
-                statusFilter = Order.OrderStatus.valueOf(status);
-            }
-        } catch (IllegalArgumentException ignored) {
-        }
-        Page<Order> list = statusFilter == null
-                ? orderRepository.findAll(PageRequest.of(normalizePage(page), 10))
-                : orderRepository.findAllByStatus(statusFilter, PageRequest.of(normalizePage(page), 10));
+        Order.OrderStatus statusFilter = parseOrderStatus(status);
+        Page<Order> list = orderService.findAdminOrders(statusFilter, PageRequest.of(normalizePage(page), 10));
         model.addAttribute("orders", list);
         model.addAttribute("statusFilter", statusFilter == null ? null : statusFilter.name());
         return "admin/orders";
+    }
+
+    @PostMapping("/orders/{id}/delete")
+    public String deleteOrder(@PathVariable Long id,
+                              @RequestParam(required = false) String status,
+                              @RequestParam(required = false) Integer page,
+                              HttpServletRequest request,
+                              RedirectAttributes redirectAttributes) {
+        User admin = getCurrentUser();
+        try {
+            orderService.deleteByAdmin(id);
+            auditLogService.log(admin, "DELETE_ORDER", "订单管理", "删除订单ID:" + id, request);
+            redirectAttributes.addFlashAttribute("success", "订单已删除");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return buildOrderRedirect(status, page);
     }
 
     @PostMapping("/users/{id}/audit")
@@ -389,6 +406,17 @@ public class AdminController {
             builder.append("page=").append(page);
         }
         return builder.length() > 0 ? "?" + builder : "";
+    }
+
+    private String buildOrderRedirect(String status, Integer page) {
+        UriComponentsBuilder builder = UriComponentsBuilder.fromPath("/admin/orders");
+        if (status != null && !status.isEmpty()) {
+            builder.queryParam("status", status);
+        }
+        if (page != null && page >= 0) {
+            builder.queryParam("page", page);
+        }
+        return "redirect:" + builder.build().encode().toUriString();
     }
 
     @GetMapping("/announcements")

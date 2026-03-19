@@ -44,4 +44,13 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     @Query("SELECT COALESCE(SUM(o.totalAmount), 0) FROM Order o WHERE o.seller = :seller AND o.status = :status AND o.completeTime BETWEEN :start AND :end")
     BigDecimal sumAmountBySellerAndStatusAndCompleteTimeBetween(@Param("seller") User seller, @Param("status") Order.OrderStatus status,
                                                                  @Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
+
+    @Query("""
+            SELECT DISTINCT o
+            FROM Order o
+            LEFT JOIN FETCH o.items items
+            LEFT JOIN FETCH items.textbook
+            WHERE o.id IN :orderIds
+            """)
+    List<Order> findAllWithItemsByIdIn(@Param("orderIds") List<Long> orderIds);
 }
