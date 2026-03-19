@@ -18,21 +18,21 @@
             <aside class="message-sidebar">
                 <div class="message-sidebar-header">
                     <div>
-                        <h5>最近会话</h5>
-                        <p th:text="${unreadCount > 0} ? ('未读 ' + unreadCount + ' 条') : '全部消息'">全部消息</p>
+                        <h5>联系人</h5>
+                        <p th:text="${unreadCount > 0} ? ('未读 ' + unreadCount + ' 条') : '最近联系的人'">最近联系的人</p>
                     </div>
                     <a th:href="@{/merchant/messages}" class="btn btn-sm btn-outline-secondary">刷新</a>
                 </div>
-                <div th:if="${#lists.isEmpty(messages.content)}" class="message-empty">
+                <div th:if="${#lists.isEmpty(contacts)}" class="message-empty">
                     <div class="icon-wrap"><i class="bi bi-chat-square"></i></div>
                     <div>
                         <h5 class="mb-2">还没有学生咨询</h5>
                         <p class="mb-0">学生发起联系后，会话会显示在这里。</p>
                     </div>
                 </div>
-                <div th:unless="${#lists.isEmpty(messages.content)}" class="message-stream">
-                    <a th:each="m : ${messages.content}"
-                       th:with="targetUser=${m.sender.id == user.id ? m.receiver : m.sender}"
+                <div th:unless="${#lists.isEmpty(contacts)}" class="message-stream">
+                    <a th:each="contactPreview : ${contacts}"
+                       th:with="targetUser=${contactPreview.contact}, latestMessage=${contactPreview.latestMessage}"
                        th:href="@{/merchant/messages(withUser=${targetUser.id})}"
                        class="message-card"
                        th:classappend="${withUser == targetUser.id} ? ' active' : ''">
@@ -40,15 +40,17 @@
                         <div class="message-card-main">
                             <div class="message-card-top">
                                 <strong th:text="${targetUser.realName} ?: ${targetUser.username}">对方用户</strong>
-                                <small th:text="${#temporals.format(m.createTime, 'MM-dd HH:mm')}">-</small>
+                                <small th:text="${#temporals.format(latestMessage.createTime, 'MM-dd HH:mm')}">-</small>
                             </div>
-                            <p class="message-snippet" th:text="${m.content}">消息内容</p>
+                            <p class="message-snippet" th:text="${latestMessage.content}">消息内容</p>
                             <div class="message-direction">
-                                <i th:class="${m.sender.id == user.id} ? 'bi bi-arrow-up-right' : 'bi bi-arrow-down-left'"></i>
-                                <span th:text="${m.sender.id == user.id} ? '你回复了学生' : '学生发来新咨询'">方向</span>
+                                <i class="bi bi-chat-left-text"></i>
+                                <span>最近一条消息</span>
                             </div>
                         </div>
-                        <small th:text="${m.sender.id == user.id} ? '回复' : '咨询'">咨询</small>
+                        <small class="message-card-state"
+                               th:classappend="${contactPreview.unreadCount > 0} ? ' unread' : ''"
+                               th:text="${contactPreview.unreadCount > 0 ? ('未读 ' + contactPreview.unreadCount) : '会话'}">会话</small>
                     </a>
                 </div>
             </aside>
@@ -59,7 +61,7 @@
                         <div class="message-avatar" th:text="${#strings.substring((otherUser.realName ?: otherUser.username), 0, 1)}">U</div>
                         <div>
                             <h5 th:text="${otherUser.realName} ?: ${otherUser.username}">对方用户</h5>
-                            <p>完整会话</p>
+                            <p th:text="${#lists.size(conversation) + ' 条消息'}">0 条消息</p>
                         </div>
                     </div>
                     <a th:href="@{/merchant/messages}" class="btn btn-sm btn-outline-secondary">返回消息流</a>
@@ -67,6 +69,7 @@
 
                 <div th:if="${conversation != null}" class="thread-body">
                     <div th:each="m : ${conversation}" class="message-row" th:classappend="${m.sender.id == user.id} ? ' mine' : ''">
+                        <div class="message-row-avatar" th:text="${#strings.substring(((m.sender.id == user.id ? user.realName : m.sender.realName) ?: (m.sender.id == user.id ? user.username : m.sender.username)), 0, 1)}">U</div>
                         <div class="message-bubble">
                             <div class="message-bubble-top">
                                 <strong th:text="${m.sender.id == user.id} ? '我' : (m.sender.realName ?: m.sender.username)">发送者</strong>
@@ -95,14 +98,19 @@
                 </div>
             </section>
         </div>
-
-        <nav th:if="${messages.totalPages > 1 and conversation == null}" class="mt-2">
-            <ul class="pagination justify-content-center">
-                <li class="page-item" th:classappend="${!messages.first} ? '' : 'disabled'"><a class="page-link" th:href="@{/merchant/messages(withUser=${withUser}, page=${messages.number - 1})}">上一页</a></li>
-                <li class="page-item" th:classappend="${!messages.last} ? '' : 'disabled'"><a class="page-link" th:href="@{/merchant/messages(withUser=${withUser}, page=${messages.number + 1})}">下一页</a></li>
-            </ul>
-        </nav>
     </div>
+    <script th:if="${conversation != null}">
+        document.addEventListener('DOMContentLoaded', function () {
+            const threadBody = document.querySelector('.thread-body');
+            if (threadBody) {
+                threadBody.scrollTop = threadBody.scrollHeight;
+            }
+            const composerInput = document.querySelector('.message-composer input[name="content"]');
+            if (composerInput) {
+                composerInput.focus();
+            }
+        });
+    </script>
 </div>
 </body>
 </html>

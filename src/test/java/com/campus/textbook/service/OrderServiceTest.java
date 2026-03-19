@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -113,6 +114,52 @@ class OrderServiceTest {
         assertThat(page.getContent().get(0).getItems()).hasSize(1);
         assertThat(page.getContent().get(0).getItems().get(0).getTextbook().getName()).isEqualTo("数据结构");
     }
+
+    @Test
+    void deleteByUser_shouldDeleteCompletedOrderForParticipant() {
+        User buyer = new User();
+        buyer.setId(12L);
+
+        User seller = new User();
+        seller.setId(13L);
+
+        Order order = new Order();
+        order.setId(14L);
+        order.setBuyer(buyer);
+        order.setSeller(seller);
+        order.setStatus(Order.OrderStatus.COMPLETED);
+
+        when(orderRepository.findById(14L)).thenReturn(Optional.of(order));
+
+        orderService.deleteByUser(14L, buyer);
+
+        verify(orderRepository).delete(order);
+        verify(textbookRepository, never()).save(any(Textbook.class));
+    }
+
+    @Test
+    void deleteByUser_shouldRejectPendingOrder() {
+        User buyer = new User();
+        buyer.setId(15L);
+
+        User seller = new User();
+        seller.setId(16L);
+
+        Order order = new Order();
+        order.setId(17L);
+        order.setBuyer(buyer);
+        order.setSeller(seller);
+        order.setStatus(Order.OrderStatus.PENDING);
+
+        when(orderRepository.findById(17L)).thenReturn(Optional.of(order));
+
+        assertThatThrownBy(() -> orderService.deleteByUser(17L, buyer))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessage("仅已完成或已取消的订单可删除");
+
+        verify(orderRepository, never()).delete(any(Order.class));
+    }
+
     @Test
     void findByBuyer_shouldHydrateItemsForDisplay() {
         User buyer = new User();

@@ -53,8 +53,8 @@
 
         .order-card {
             display: grid;
-            grid-template-columns: minmax(150px, 176px) minmax(0, 1fr);
-            gap: 1.1rem;
+            grid-template-columns: minmax(132px, 156px) minmax(0, 1fr);
+            gap: 1rem;
             padding: 1.2rem;
             border-radius: 28px;
             border: 1px solid rgba(18, 32, 51, 0.06);
@@ -66,13 +66,26 @@
 
         .order-cover-stage {
             position: relative;
-            min-height: 220px;
-            padding: 1rem;
+            min-height: 204px;
+            padding: 0.9rem;
             border-radius: 24px;
             overflow: hidden;
+            border: 1px solid rgba(18, 32, 51, 0.06);
             background:
-                linear-gradient(150deg, rgba(121, 173, 219, 0.16), rgba(255, 255, 255, 0.88)),
-                linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(244, 236, 226, 0.92));
+                radial-gradient(circle at top left, rgba(255, 255, 255, 0.92), transparent 42%),
+                linear-gradient(155deg, rgba(121, 173, 219, 0.22), rgba(255, 255, 255, 0.88)),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(244, 236, 226, 0.94));
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.58);
+        }
+
+        .order-cover-stage::before {
+            content: "";
+            position: absolute;
+            inset: 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0));
+            pointer-events: none;
         }
 
         .order-cover-stage::after {
@@ -87,13 +100,14 @@
 
         .order-cover-stack {
             position: relative;
-            height: 168px;
+            height: 158px;
+            padding-top: 0.7rem;
         }
 
         .order-cover {
             position: absolute;
             top: 0;
-            width: 90px;
+            width: 82px;
             aspect-ratio: 5 / 6.7;
             object-fit: cover;
             border-radius: 18px;
@@ -102,36 +116,19 @@
             background: #fff;
         }
 
-        .order-cover--0 { left: 0; z-index: 3; transform: rotate(-8deg); }
-        .order-cover--1 { left: 40px; top: 18px; z-index: 2; transform: rotate(-1deg); }
-        .order-cover--2 { left: 78px; top: 38px; z-index: 1; transform: rotate(8deg); }
+        .order-cover--0 { left: 2px; z-index: 3; transform: rotate(-8deg); }
+        .order-cover--1 { left: 36px; top: 18px; z-index: 2; transform: rotate(-1deg); }
+        .order-cover--2 { left: 68px; top: 34px; z-index: 1; transform: rotate(8deg); }
 
         .order-cover-placeholder {
             display: grid;
             place-items: center;
             width: 100%;
-            height: 168px;
+            height: 152px;
             border-radius: 22px;
             border: 1px dashed rgba(18, 32, 51, 0.12);
             color: var(--muted);
             background: rgba(255, 255, 255, 0.72);
-        }
-
-        .order-cover-caption {
-            position: relative;
-            z-index: 1;
-            display: grid;
-            gap: 0.35rem;
-            margin-top: 0.85rem;
-        }
-
-        .order-cover-caption strong {
-            font-weight: 800;
-        }
-
-        .order-cover-caption span {
-            color: var(--muted);
-            font-size: 0.9rem;
         }
 
         .order-main {
@@ -175,6 +172,7 @@
             display: flex;
             flex-wrap: wrap;
             gap: 0.65rem;
+            min-width: 0;
         }
 
         .order-chip {
@@ -187,6 +185,20 @@
             border: 1px solid rgba(18, 32, 51, 0.08);
             color: var(--muted);
             font-size: 0.9rem;
+        }
+
+        .order-chip span {
+            min-width: 0;
+        }
+
+        .order-chip--address {
+            max-width: min(100%, 26rem);
+        }
+
+        .order-chip--address span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .order-status {
@@ -224,11 +236,10 @@
         }
 
         .order-topline {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.8rem;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: start;
+            gap: 0.9rem 1rem;
         }
 
         .order-total {
@@ -308,6 +319,13 @@
             align-items: center;
             justify-content: space-between;
             gap: 0.75rem;
+        }
+
+        .order-action-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+            justify-content: flex-end;
         }
 
         .order-actions p {
@@ -540,6 +558,10 @@
             .order-cover-stage {
                 min-height: 0;
             }
+
+            .order-topline {
+                grid-template-columns: 1fr;
+            }
         }
 
         @media (max-width: 575px) {
@@ -617,10 +639,6 @@
                     <div class="order-cover-placeholder" th:if="${#lists.isEmpty(o.items)}">
                         <i class="bi bi-journal-bookmark"></i>
                     </div>
-                    <div class="order-cover-caption">
-                        <strong th:text="${#lists.size(o.items) + ' 本教材'}">0 本教材</strong>
-                        <span th:text="${orderType == 'sell' ? (o.buyer.realName != null ? o.buyer.realName : o.buyer.username) : (o.seller.realName != null ? o.seller.realName : o.seller.username)}">联系人</span>
-                    </div>
                 </div>
 
                 <div class="order-main">
@@ -647,12 +665,9 @@
                             <span class="order-chip" th:if="${orderType == 'sell'}"><i class="bi bi-person"></i><span th:text="${'买家：' + (o.buyer.realName != null ? o.buyer.realName : o.buyer.username)}">买家</span></span>
                             <span class="order-chip"><i class="bi bi-clock-history"></i><span th:text="${#temporals.format(o.createTime, 'yyyy-MM-dd HH:mm')}">时间</span></span>
                             <span class="order-chip" th:if="${o.contactPhone != null and !#strings.isEmpty(o.contactPhone)}"><i class="bi bi-telephone"></i><span th:text="${o.contactPhone}">电话</span></span>
+                            <span class="order-chip order-chip--address" th:if="${o.deliveryAddress != null and !#strings.isEmpty(o.deliveryAddress)}"><i class="bi bi-geo-alt"></i><span th:text="${o.deliveryAddress}">配送地址</span></span>
                         </div>
                         <div class="order-total" th:text="${'¥' + o.totalAmount}">¥0.00</div>
-                    </div>
-
-                    <div class="order-meta">
-                        <span class="order-chip" th:if="${o.deliveryAddress != null and !#strings.isEmpty(o.deliveryAddress)}"><i class="bi bi-geo-alt"></i><span th:text="${o.deliveryAddress}">配送地址</span></span>
                     </div>
 
                     <div class="order-items">
@@ -683,17 +698,27 @@
 
                     <div class="order-actions">
                         <p th:text="${orderType == 'sell' ? '作为卖家，你可以在商家端继续处理发货与完结。' : (o.status.name() == 'PENDING' ? '待支付订单可立即完成支付或取消。' : '订单状态已更新，可继续跟踪物流与收货。')}">订单提示</p>
-                        <div th:if="${orderType != 'sell'}" class="d-flex gap-2 flex-wrap">
-                            <button th:if="${o.status.name() == 'PENDING'}"
+                        <div class="order-action-group">
+                            <button th:if="${orderType != 'sell' and o.status.name() == 'PENDING'}"
                                     type="button"
                                     class="btn btn-success payment-launch"
                                     data-bs-toggle="modal"
                                     th:attr="data-bs-target=${'#paymentModal-' + o.id}">
                                 支付
                             </button>
-                            <form th:if="${o.status.name() == 'PENDING'}" th:action="@{/student/order/{id}/cancel(id=${o.id}, type=${orderType}, status=${statusFilter})}" method="post">
+                            <form th:if="${orderType != 'sell' and o.status.name() == 'PENDING'}" th:action="@{/student/order/{id}/cancel(id=${o.id}, type=${orderType}, status=${statusFilter})}" method="post">
                                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                                 <button type="submit" class="btn btn-outline-danger">取消</button>
+                            </form>
+                            <form th:if="${o.status.name() == 'COMPLETED' or o.status.name() == 'CANCELLED'}"
+                                  th:action="@{/student/order/{id}/delete(id=${o.id}, type=${orderType}, status=${statusFilter}, page=${orders.number})}"
+                                  method="post"
+                                  onsubmit="return confirm('确认删除该订单吗？删除后不可恢复。');">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                <button type="submit" class="btn btn-outline-danger">
+                                    <i class="bi bi-trash3"></i>
+                                    删除订单
+                                </button>
                             </form>
                         </div>
                     </div>

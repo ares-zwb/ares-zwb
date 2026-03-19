@@ -295,6 +295,7 @@ public class MerchantController {
             }
         }
         Page<Message> list = messageService.getMyMessages(user, PageRequest.of(normalizePage(page), 20));
+        model.addAttribute("contacts", messageService.listRecentContacts(user));
         model.addAttribute("messages", list);
         model.addAttribute("withUser", withUser);
         model.addAttribute("unreadCount", messageService.countUnread(user));

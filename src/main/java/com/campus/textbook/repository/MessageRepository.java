@@ -15,6 +15,9 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
     @Query("SELECT m FROM Message m WHERE (m.sender = :user OR m.receiver = :user) ORDER BY m.createTime DESC")
     Page<Message> findByUser(@Param("user") User user, Pageable pageable);
 
+    @Query("SELECT m FROM Message m WHERE (m.sender = :user OR m.receiver = :user) ORDER BY m.createTime DESC")
+    List<Message> findRecentByUser(@Param("user") User user);
+
     @Query("SELECT m FROM Message m WHERE ((m.sender = :user1 AND m.receiver = :user2) OR (m.sender = :user2 AND m.receiver = :user1)) ORDER BY m.createTime ASC")
     List<Message> findConversationList(@Param("user1") User user1, @Param("user2") User user2);
 

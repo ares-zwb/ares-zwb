@@ -49,8 +49,8 @@
 
         .admin-order-card {
             display: grid;
-            grid-template-columns: minmax(150px, 176px) minmax(0, 1fr);
-            gap: 1.1rem;
+            grid-template-columns: minmax(132px, 156px) minmax(0, 1fr);
+            gap: 1rem;
             padding: 1.2rem;
             border-radius: 28px;
             border: 1px solid rgba(18, 32, 51, 0.06);
@@ -62,13 +62,26 @@
 
         .admin-order-cover-stage {
             position: relative;
-            min-height: 220px;
-            padding: 1rem;
+            min-height: 204px;
+            padding: 0.9rem;
             border-radius: 24px;
             overflow: hidden;
+            border: 1px solid rgba(18, 32, 51, 0.06);
             background:
-                linear-gradient(150deg, rgba(121, 173, 219, 0.16), rgba(255, 255, 255, 0.88)),
-                linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(244, 236, 226, 0.92));
+                radial-gradient(circle at top left, rgba(255, 255, 255, 0.92), transparent 42%),
+                linear-gradient(155deg, rgba(121, 173, 219, 0.22), rgba(255, 255, 255, 0.88)),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(244, 236, 226, 0.94));
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.58);
+        }
+
+        .admin-order-cover-stage::before {
+            content: "";
+            position: absolute;
+            inset: 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0));
+            pointer-events: none;
         }
 
         .admin-order-cover-stage::after {
@@ -84,13 +97,14 @@
 
         .admin-order-cover-stack {
             position: relative;
-            height: 168px;
+            height: 158px;
+            padding-top: 0.7rem;
         }
 
         .admin-order-cover {
             position: absolute;
             top: 0;
-            width: 90px;
+            width: 82px;
             aspect-ratio: 5 / 6.7;
             object-fit: cover;
             border-radius: 18px;
@@ -99,15 +113,15 @@
             background: #fff;
         }
 
-        .admin-order-cover--0 { left: 0; z-index: 3; transform: rotate(-8deg); }
-        .admin-order-cover--1 { left: 40px; top: 18px; z-index: 2; transform: rotate(-1deg); }
-        .admin-order-cover--2 { left: 78px; top: 38px; z-index: 1; transform: rotate(8deg); }
+        .admin-order-cover--0 { left: 2px; z-index: 3; transform: rotate(-8deg); }
+        .admin-order-cover--1 { left: 36px; top: 18px; z-index: 2; transform: rotate(-1deg); }
+        .admin-order-cover--2 { left: 68px; top: 34px; z-index: 1; transform: rotate(8deg); }
 
         .admin-order-cover-placeholder {
             display: grid;
             place-items: center;
             width: 100%;
-            height: 168px;
+            height: 152px;
             border-radius: 22px;
             border: 1px dashed rgba(18, 32, 51, 0.12);
             color: var(--muted);
@@ -117,23 +131,6 @@
         .admin-order-cover-placeholder i {
             font-size: 2rem;
             color: var(--primary);
-        }
-
-        .admin-order-cover-caption {
-            position: relative;
-            z-index: 1;
-            display: grid;
-            gap: 0.35rem;
-            margin-top: 0.85rem;
-        }
-
-        .admin-order-cover-caption strong {
-            font-weight: 800;
-        }
-
-        .admin-order-cover-caption span {
-            color: var(--muted);
-            font-size: 0.9rem;
         }
 
         .admin-order-main {
@@ -177,6 +174,7 @@
             display: flex;
             flex-wrap: wrap;
             gap: 0.65rem;
+            min-width: 0;
         }
 
         .admin-order-chip {
@@ -189,6 +187,20 @@
             border: 1px solid rgba(18, 32, 51, 0.08);
             color: var(--muted);
             font-size: 0.9rem;
+        }
+
+        .admin-order-chip span {
+            min-width: 0;
+        }
+
+        .admin-order-chip--address {
+            max-width: min(100%, 26rem);
+        }
+
+        .admin-order-chip--address span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .admin-order-status {
@@ -226,11 +238,10 @@
         }
 
         .admin-order-topline {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.8rem;
-            align-items: center;
-            justify-content: space-between;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: start;
+            gap: 0.9rem 1rem;
         }
 
         .admin-order-total {
@@ -352,6 +363,10 @@
             .admin-order-cover-stage {
                 min-height: 0;
             }
+
+            .admin-order-topline {
+                grid-template-columns: 1fr;
+            }
         }
 
         @media (max-width: 575px) {
@@ -426,14 +441,7 @@
                         </th:block>
                     </div>
                     <div class="admin-order-cover-placeholder" th:if="${#lists.isEmpty(o.items)}">
-                        <div>
-                            <i class="bi bi-journal-bookmark"></i>
-                            <div class="mt-2">暂无教材明细</div>
-                        </div>
-                    </div>
-                    <div class="admin-order-cover-caption">
-                        <strong th:text="${#lists.size(o.items) + ' 本教材'}">0 本教材</strong>
-                        <span th:text="${o.seller.realName} ?: ${o.seller.username}">卖家</span>
+                        <i class="bi bi-journal-bookmark"></i>
                     </div>
                 </div>
 
@@ -460,19 +468,10 @@
                             <span class="admin-order-chip"><i class="bi bi-person"></i><span th:text="${'买家：' + (o.buyer.realName != null ? o.buyer.realName : o.buyer.username)}">买家</span></span>
                             <span class="admin-order-chip"><i class="bi bi-shop"></i><span th:text="${'卖家：' + (o.seller.realName != null ? o.seller.realName : o.seller.username)}">卖家</span></span>
                             <span class="admin-order-chip"><i class="bi bi-clock-history"></i><span th:text="${#temporals.format(o.createTime, 'yyyy-MM-dd HH:mm')}">时间</span></span>
+                            <span class="admin-order-chip" th:if="${o.contactPhone != null and !#strings.isEmpty(o.contactPhone)}"><i class="bi bi-telephone"></i><span th:text="${o.contactPhone}">电话</span></span>
+                            <span class="admin-order-chip admin-order-chip--address" th:if="${o.deliveryAddress != null and !#strings.isEmpty(o.deliveryAddress)}"><i class="bi bi-geo-alt"></i><span th:text="${o.deliveryAddress}">配送地址</span></span>
                         </div>
                         <div class="admin-order-total" th:text="${'¥' + o.totalAmount}">¥0.00</div>
-                    </div>
-
-                    <div class="admin-order-meta">
-                        <span class="admin-order-chip" th:if="${o.deliveryAddress != null and !#strings.isEmpty(o.deliveryAddress)}">
-                            <i class="bi bi-geo-alt"></i>
-                            <span th:text="${o.deliveryAddress}">配送地址</span>
-                        </span>
-                        <span class="admin-order-chip" th:if="${o.contactPhone != null and !#strings.isEmpty(o.contactPhone)}">
-                            <i class="bi bi-telephone"></i>
-                            <span th:text="${o.contactPhone}">联系电话</span>
-                        </span>
                     </div>
 
                     <div class="admin-order-remark" th:if="${o.remark != null and !#strings.isEmpty(o.remark)}" th:text="${o.remark}">

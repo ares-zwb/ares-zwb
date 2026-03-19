@@ -60,7 +60,7 @@ public class OrderService {
                 throw new RuntimeException("教材[" + tb.getName() + "]已下架");
             }
             if (tb.getQuantity() < dto.quantity) {
-                throw new RuntimeException("教材[" + tb.getName() + "]库存不足");
+                throw new RuntimeException("鏁欐潗[" + tb.getName() + "]搴撳瓨涓嶈冻");
             }
             OrderItem item = new OrderItem();
             item.setOrder(order);
@@ -84,7 +84,7 @@ public class OrderService {
     public Order pay(Long orderId) {
         Order order = orderRepository.findById(orderId).orElseThrow(() -> new RuntimeException("订单不存在"));
         if (order.getStatus() != Order.OrderStatus.PENDING) {
-            throw new RuntimeException("订单状态不允许付款");
+            throw new RuntimeException("璁㈠崟鐘舵€佷笉鍏佽浠樻");
         }
         order.setStatus(Order.OrderStatus.PAID);
         order.setPayTime(LocalDateTime.now());
@@ -95,7 +95,7 @@ public class OrderService {
     public Order ship(Long orderId) {
         Order order = orderRepository.findById(orderId).orElseThrow(() -> new RuntimeException("订单不存在"));
         if (order.getStatus() != Order.OrderStatus.PAID) {
-            throw new RuntimeException("只能发货已付款订单");
+            throw new RuntimeException("只能发货已支付订单");
         }
         order.setStatus(Order.OrderStatus.SHIPPED);
         return orderRepository.save(order);
@@ -105,7 +105,7 @@ public class OrderService {
     public Order complete(Long orderId) {
         Order order = orderRepository.findById(orderId).orElseThrow(() -> new RuntimeException("订单不存在"));
         if (order.getStatus() != Order.OrderStatus.PAID && order.getStatus() != Order.OrderStatus.SHIPPED) {
-            throw new RuntimeException("订单状态不允许完成");
+            throw new RuntimeException("璁㈠崟鐘舵€佷笉鍏佽瀹屾垚");
         }
         order.setStatus(Order.OrderStatus.COMPLETED);
         order.setCompleteTime(LocalDateTime.now());
@@ -116,7 +116,7 @@ public class OrderService {
     public Order cancel(Long orderId) {
         Order order = orderRepository.findById(orderId).orElseThrow(() -> new RuntimeException("订单不存在"));
         if (order.getStatus() != Order.OrderStatus.PENDING) {
-            throw new RuntimeException("只能取消待付款订单");
+            throw new RuntimeException("只能取消待支付订单");
         }
         restoreReservedInventory(order);
         order.setStatus(Order.OrderStatus.CANCELLED);
@@ -128,6 +128,20 @@ public class OrderService {
         Order order = orderRepository.findById(orderId).orElseThrow(() -> new RuntimeException("订单不存在"));
         if (shouldRestoreInventoryBeforeDelete(order.getStatus())) {
             restoreReservedInventory(order);
+        }
+        orderRepository.delete(order);
+    }
+
+    @Transactional
+    public void deleteByUser(Long orderId, User user) {
+        Order order = orderRepository.findById(orderId).orElseThrow(() -> new RuntimeException("订单不存在"));
+        boolean isBuyer = order.getBuyer() != null && order.getBuyer().getId().equals(user.getId());
+        boolean isSeller = order.getSeller() != null && order.getSeller().getId().equals(user.getId());
+        if (!isBuyer && !isSeller) {
+            throw new RuntimeException("无权限操作该订单");
+        }
+        if (order.getStatus() != Order.OrderStatus.COMPLETED && order.getStatus() != Order.OrderStatus.CANCELLED) {
+            throw new RuntimeException("仅已完成或已取消的订单可删除");
         }
         orderRepository.delete(order);
     }

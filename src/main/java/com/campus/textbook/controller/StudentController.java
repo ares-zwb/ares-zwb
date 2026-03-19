@@ -248,12 +248,44 @@ public class StudentController {
         return "redirect:/student/orders" + buildOrderQuery(type, status);
     }
 
+    @PostMapping("/order/{id}/delete")
+    public String deleteOrder(@PathVariable Long id,
+                              @RequestParam(required = false) String type,
+                              @RequestParam(required = false) String status,
+                              @RequestParam(required = false) Integer page,
+                              RedirectAttributes ra) {
+        User user = getCurrentUser();
+        Order order = orderService.getById(id);
+        boolean isParticipant = order != null
+                && ((order.getBuyer() != null && order.getBuyer().getId().equals(user.getId()))
+                || (order.getSeller() != null && order.getSeller().getId().equals(user.getId())));
+        if (!isParticipant) {
+            ra.addFlashAttribute("error", "无权限操作该订单");
+            return "redirect:/student/orders";
+        }
+        try {
+            orderService.deleteByUser(id, user);
+            ra.addFlashAttribute("success", "订单已删除");
+        } catch (Exception e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/student/orders" + buildOrderQuery(type, status, page);
+    }
+
     private String buildOrderQuery(String type, String status) {
+        return buildOrderQuery(type, status, null);
+    }
+
+    private String buildOrderQuery(String type, String status, Integer page) {
         StringBuilder sb = new StringBuilder();
         if (type != null && !type.isEmpty()) sb.append("type=").append(type);
         if (status != null && !status.isEmpty()) {
             if (sb.length() > 0) sb.append("&");
             sb.append("status=").append(status);
+        }
+        if (page != null && page >= 0) {
+            if (sb.length() > 0) sb.append("&");
+            sb.append("page=").append(page);
         }
         return sb.length() > 0 ? "?" + sb : "";
     }
@@ -284,6 +316,7 @@ public class StudentController {
             }
         }
         Page<Message> list = messageService.getMyMessages(user, PageRequest.of(normalizePage(page), 20));
+        model.addAttribute("contacts", messageService.listRecentContacts(user));
         model.addAttribute("messages", list);
         model.addAttribute("withUser", withUser);
         model.addAttribute("unreadCount", messageService.countUnread(user));
