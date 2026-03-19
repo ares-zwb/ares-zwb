@@ -45,7 +45,8 @@ public class TextbookController {
     @GetMapping("/detail/{id}")
     public String detail(@PathVariable Long id, Model model) {
         Textbook t = textbookService.getById(id);
-        if (t == null || t.getStatus() != Textbook.TextbookStatus.APPROVED) {
+        if (t == null || t.getStatus() != Textbook.TextbookStatus.APPROVED
+                || t.getQuantity() == null || t.getQuantity() <= 0) {
             return "redirect:/textbook/list";
         }
         model.addAttribute("textbook", t);

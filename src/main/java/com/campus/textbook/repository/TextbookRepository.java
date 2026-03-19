@@ -19,6 +19,8 @@ public interface TextbookRepository extends JpaRepository<Textbook, Long>, JpaSp
 
     Page<Textbook> findBySellerAndStatus(User seller, Textbook.TextbookStatus status, Pageable pageable);
 
+    List<Textbook> findByStatusAndQuantityLessThanEqual(Textbook.TextbookStatus status, Integer quantity);
+
     @Query("SELECT t FROM Textbook t WHERE t.status = :status AND " +
            "(LOWER(t.name) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
            "LOWER(t.author) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +

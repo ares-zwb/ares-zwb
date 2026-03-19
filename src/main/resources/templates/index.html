@@ -74,30 +74,15 @@
                         <h5>浏览教材</h5>
                         <p>按书名、作者或 ISBN 查找需要的教材。</p>
                     </a>
-                    <a href="/register/student" sec:authorize="!hasRole('STUDENT')" class="home-action-card">
-                        <div class="icon-wrap"><i class="bi bi-mortarboard"></i></div>
-                        <h5>学生入口</h5>
-                        <p>注册后可购买教材、发布闲置并联系卖家。</p>
-                    </a>
-                    <a href="/student/dashboard" sec:authorize="hasRole('STUDENT')" class="home-action-card">
+                    <a href="/student/dashboard" class="home-action-card">
                         <div class="icon-wrap"><i class="bi bi-mortarboard"></i></div>
                         <h5>学生中心</h5>
                         <p>查看个人教材、消息记录和订单状态。</p>
                     </a>
-                    <a href="/register/merchant" sec:authorize="!hasRole('MERCHANT')" class="home-action-card">
-                        <div class="icon-wrap"><i class="bi bi-shop"></i></div>
-                        <h5>商家入口</h5>
-                        <p>入驻后统一管理教材、价格和交易进度。</p>
-                    </a>
-                    <a href="/merchant/dashboard" sec:authorize="hasRole('MERCHANT')" class="home-action-card">
+                    <a href="/merchant/dashboard" class="home-action-card">
                         <div class="icon-wrap"><i class="bi bi-shop"></i></div>
                         <h5>商家中心</h5>
                         <p>集中处理教材信息、学生咨询和订单。</p>
-                    </a>
-                    <a href="/login" class="home-action-card" sec:authorize="!isAuthenticated()">
-                        <div class="icon-wrap"><i class="bi bi-box-arrow-in-right"></i></div>
-                        <h5>立即登录</h5>
-                        <p>已有账号可直接登录，继续浏览和交易。</p>
                     </a>
                 </div>
             </div>

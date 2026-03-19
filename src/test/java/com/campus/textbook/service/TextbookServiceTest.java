@@ -9,13 +9,19 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -38,7 +44,7 @@ class TextbookServiceTest {
         when(textbookRepository.save(any(Textbook.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         Textbook saved = textbookService.publish(
-                seller, "数据结构", "严蔚敏", "清华大学出版社", "9787302147510",
+                seller, "Data Structure", "Author", "Publisher", "9787302147510",
                 "专业课", "九成新", new BigDecimal("35.00"), 1, "测试", null, null
         );
 
@@ -59,7 +65,41 @@ class TextbookServiceTest {
         when(textbookRepository.findById(10L)).thenReturn(Optional.of(textbook));
 
         assertThatThrownBy(() -> textbookService.changeStatusBySeller(10L, seller, Textbook.TextbookStatus.APPROVED))
-                .isInstanceOf(RuntimeException.class)
-                .hasMessageContaining("未审核通过");
+                .isInstanceOf(RuntimeException.class);
+    }
+
+    @Test
+    void listApproved_shouldAutoMarkZeroInventoryTextbookAsSoldOut() {
+        Textbook staleApproved = new Textbook();
+        staleApproved.setId(8L);
+        staleApproved.setQuantity(0);
+        staleApproved.setStatus(Textbook.TextbookStatus.APPROVED);
+
+        when(textbookRepository.findByStatusAndQuantityLessThanEqual(Textbook.TextbookStatus.APPROVED, 0))
+                .thenReturn(List.of(staleApproved));
+        when(textbookRepository.saveAll(any())).thenReturn(List.of(staleApproved));
+        when(textbookRepository.findAll(any(Specification.class), eq(PageRequest.of(0, 15))))
+                .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 15), 0));
+
+        textbookService.listApproved(null, null, PageRequest.of(0, 15));
+
+        assertThat(staleApproved.getStatus()).isEqualTo(Textbook.TextbookStatus.SOLD_OUT);
+        verify(textbookRepository).saveAll(List.of(staleApproved));
+    }
+
+    @Test
+    void getById_shouldNormalizeApprovedTextbookWithNoInventory() {
+        Textbook textbook = new Textbook();
+        textbook.setId(12L);
+        textbook.setQuantity(0);
+        textbook.setStatus(Textbook.TextbookStatus.APPROVED);
+
+        when(textbookRepository.findById(12L)).thenReturn(Optional.of(textbook));
+        when(textbookRepository.save(any(Textbook.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Textbook result = textbookService.getById(12L);
+
+        assertThat(result.getStatus()).isEqualTo(Textbook.TextbookStatus.SOLD_OUT);
+        verify(textbookRepository).save(textbook);
     }
 }

@@ -15,14 +15,23 @@
 <div class="auth-layout">
     <div class="auth-panel">
         <div class="auth-grid">
-            <section class="auth-showcase">
+            <section class="auth-showcase register-showcase">
                 <span class="badge-soft"><i class="bi bi-person-badge"></i> 新账号注册</span>
-                <h1 class="mt-3 mb-3" th:text="'加入平台，开始' + ${roleName} + '端协作体验'">加入平台</h1>
-                <p class="mb-0 text-white-50">完成注册后即可进入教材发布、订单处理、消息沟通与后台管理等功能流程。</p>
+                <h1 class="mt-3 mb-3"
+                    th:text="${role.name() == 'STUDENT'} ? '加入平台，开始学生端教材交易' : '加入平台，开始商家端教材经营'">
+                    加入平台
+                </h1>
+                <p class="mb-0 text-white-50"
+                   th:text="${role.name() == 'STUDENT'} ? '注册后可发布闲置教材、下单购买课程用书，并持续跟进消息与订单进度。' : '注册后可统一管理店铺教材、处理学生咨询，并跟踪库存、订单与交易流程。'">
+                    完成注册后即可进入教材发布、订单处理、消息沟通与后台管理等功能流程。
+                </p>
                 <div class="auth-list">
-                    <span><i class="bi bi-check2-circle"></i> 学生发布闲置教材，快速处理出售与购买订单</span>
-                    <span><i class="bi bi-check2-circle"></i> 商家创建店铺、批量维护教材库存和价格</span>
-                    <span><i class="bi bi-check2-circle"></i> 全站信息统一审核，交易过程更透明</span>
+                    <span th:if="${role.name() == 'STUDENT'}"><i class="bi bi-check2-circle"></i> 发布个人闲置教材，减少教材积压和重复购置</span>
+                    <span th:if="${role.name() == 'STUDENT'}"><i class="bi bi-check2-circle"></i> 直接浏览教材广场，下单购买需要的课程教材</span>
+                    <span th:if="${role.name() == 'STUDENT'}"><i class="bi bi-check2-circle"></i> 通过消息与订单页持续跟踪沟通、支付和收货状态</span>
+                    <span th:if="${role.name() == 'MERCHANT'}"><i class="bi bi-check2-circle"></i> 创建商家账号后可统一维护教材、价格与库存信息</span>
+                    <span th:if="${role.name() == 'MERCHANT'}"><i class="bi bi-check2-circle"></i> 集中处理学生咨询、发货流程和订单履约进度</span>
+                    <span th:if="${role.name() == 'MERCHANT'}"><i class="bi bi-check2-circle"></i> 通过后台持续跟踪经营数据，提升教材流转效率</span>
                 </div>
             </section>
             <section class="auth-form">

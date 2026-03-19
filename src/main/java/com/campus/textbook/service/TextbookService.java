@@ -30,17 +30,28 @@ public class TextbookService {
         this.textbookCatalogService = textbookCatalogService;
     }
 
+    @Transactional
     public Textbook getById(Long id) {
-        return textbookRepository.findById(id).orElse(null);
+        Textbook textbook = textbookRepository.findById(id).orElse(null);
+        return normalizeAvailability(textbook);
     }
 
+    @Transactional
     public Page<Textbook> listApproved(String keyword, String category, Pageable pageable) {
-        if (keyword != null && !keyword.trim().isEmpty()) {
-            return textbookRepository.searchByKeyword(keyword.trim(), Textbook.TextbookStatus.APPROVED, pageable);
-        }
+        synchronizeApprovedTextbooksWithNoInventory();
         Specification<Textbook> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
             predicates.add(cb.equal(root.get("status"), Textbook.TextbookStatus.APPROVED));
+            predicates.add(cb.greaterThan(root.get("quantity"), 0));
+            if (keyword != null && !keyword.trim().isEmpty()) {
+                String pattern = "%" + keyword.trim().toLowerCase() + "%";
+                predicates.add(cb.or(
+                        cb.like(cb.lower(root.get("name")), pattern),
+                        cb.like(cb.lower(root.get("author")), pattern),
+                        cb.like(cb.lower(root.get("isbn")), pattern),
+                        cb.like(cb.lower(root.get("category")), pattern)
+                ));
+            }
             if (category != null && !category.trim().isEmpty()) {
                 predicates.add(cb.equal(root.get("category"), category.trim()));
             }
@@ -115,7 +126,11 @@ public class TextbookService {
     @Transactional
     public Textbook audit(Long id, Textbook.TextbookStatus status, String remark) {
         Textbook t = textbookRepository.findById(id).orElseThrow(() -> new RuntimeException("教材不存在"));
-        t.setStatus(status);
+        if (status == Textbook.TextbookStatus.APPROVED && (t.getQuantity() == null || t.getQuantity() <= 0)) {
+            t.setStatus(Textbook.TextbookStatus.SOLD_OUT);
+        } else {
+            t.setStatus(status);
+        }
         t.setAuditRemark(remark);
         t.setUpdateTime(LocalDateTime.now());
         return textbookRepository.save(t);
@@ -216,5 +231,32 @@ public class TextbookService {
             }
         }
         return normalized;
+    }
+
+    private void synchronizeApprovedTextbooksWithNoInventory() {
+        List<Textbook> invalidApprovedTextbooks =
+                textbookRepository.findByStatusAndQuantityLessThanEqual(Textbook.TextbookStatus.APPROVED, 0);
+        if (invalidApprovedTextbooks.isEmpty()) {
+            return;
+        }
+        LocalDateTime now = LocalDateTime.now();
+        invalidApprovedTextbooks.forEach(textbook -> {
+            textbook.setStatus(Textbook.TextbookStatus.SOLD_OUT);
+            textbook.setUpdateTime(now);
+        });
+        textbookRepository.saveAll(invalidApprovedTextbooks);
+    }
+
+    private Textbook normalizeAvailability(Textbook textbook) {
+        if (textbook == null) {
+            return null;
+        }
+        if (textbook.getStatus() == Textbook.TextbookStatus.APPROVED
+                && (textbook.getQuantity() == null || textbook.getQuantity() <= 0)) {
+            textbook.setStatus(Textbook.TextbookStatus.SOLD_OUT);
+            textbook.setUpdateTime(LocalDateTime.now());
+            return textbookRepository.save(textbook);
+        }
+        return textbook;
     }
 }
